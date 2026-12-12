@@ -4,7 +4,6 @@ import { useT } from '../../../i18n/I18nProvider';
 import { useMapStore } from '../mapStore';
 import { SearchBox } from './SearchBox';
 import { BasemapPicker } from './BasemapPicker';
-import { More, ToolbarFrame } from '../../../ui/PhoneToolbar';
 
 function Btn({ icon: Icon, label, active, disabled, onClick }) {
   return (
@@ -24,21 +23,14 @@ function Btn({ icon: Icon, label, active, disabled, onClick }) {
 
 const Sep = () => <span className="mx-1 h-5 shrink-0 border-s border-neutral-200 dark:border-neutral-700" aria-hidden />;
 
-/** floating (phones): over the bottom of the map, above its attribution. */
-export function MapToolbar({ onImport, onExport, onFit, floating = false }) {
+export function MapToolbar({ onImport, onExport, onFit }) {
   const { t } = useT();
   const { tool, setTool, undoStack, redoStack, undo, redo, panel, setPanel, tableOpen, toggleTable, items } = useMapStore();
   const toolBtn = (id, icon, key) => <Btn icon={icon} label={t(key)} active={tool === id} onClick={() => setTool(tool === id && id !== 'select' ? 'select' : id)} />;
   const togglePanel = (p) => setPanel(panel === p ? null : p);
 
   return (
-    <ToolbarFrame
-      className={
-        floating
-          ? 'toolbar-floating no-print absolute inset-x-2 bottom-7 z-30 flex items-center gap-0.5 overflow-x-auto border-neutral-200 px-1 dark:border-neutral-800'
-          : 'no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800'
-      }
-    >
+    <div className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
       <Btn icon={Undo2} label={`${t('doc.undo')} (Ctrl+Z)`} disabled={!undoStack.length} onClick={undo} />
       <Btn icon={Redo2} label={`${t('doc.redo')} (Ctrl+Y)`} disabled={!redoStack.length} onClick={redo} />
       <Sep />
@@ -47,29 +39,21 @@ export function MapToolbar({ onImport, onExport, onFit, floating = false }) {
       {toolBtn('line', Spline, 'map.tool.line')}
       {toolBtn('polygon', Pentagon, 'map.tool.polygon')}
       {toolBtn('text', Type, 'map.tool.text')}
-      <More>
-        <Sep />
-        {toolBtn('measure-line', Ruler, 'map.tool.measure-line')}
-        {toolBtn('measure-area', SquareDashed, 'map.tool.measure-area')}
-      </More>
       <Sep />
-      <More>
-        <Btn icon={Shapes} label={t('map.icons')} onClick={() => pickMapIcon(t('map.icons'))} />
-      </More>
+      {toolBtn('measure-line', Ruler, 'map.tool.measure-line')}
+      {toolBtn('measure-area', SquareDashed, 'map.tool.measure-area')}
+      <Sep />
+      <Btn icon={Shapes} label={t('map.icons')} onClick={() => pickMapIcon(t('map.icons'))} />
       <Btn icon={Palette} label={t('map.panel.style')} active={panel === 'style'} onClick={() => togglePanel('style')} />
-      <More>
-        <Btn icon={ChartColumnBig} label={t('map.panel.thematic')} active={panel === 'thematic'} onClick={() => togglePanel('thematic')} />
-      </More>
+      <Btn icon={ChartColumnBig} label={t('map.panel.thematic')} active={panel === 'thematic'} onClick={() => togglePanel('thematic')} />
       <Btn icon={Table2} label={t('map.table')} active={tableOpen} onClick={() => toggleTable()} />
-      <More>
-        <Sep />
-        <Btn icon={Upload} label={t('map.import')} onClick={onImport} />
-        {onExport && <Btn icon={ImageDown} label={t('map.export-png')} onClick={onExport} />}
-        <Btn icon={Maximize} label={t('map.fit')} disabled={!items.length} onClick={onFit} />
-        <span className="ms-auto" />
-        <SearchBox />
-      </More>
+      <Sep />
+      <Btn icon={Upload} label={t('map.import')} onClick={onImport} />
+      {onExport && <Btn icon={ImageDown} label={t('map.export-png')} onClick={onExport} />}
+      <Btn icon={Maximize} label={t('map.fit')} disabled={!items.length} onClick={onFit} />
+      <span className="ms-auto" />
+      <SearchBox />
       <BasemapPicker />
-    </ToolbarFrame>
+    </div>
   );
 }

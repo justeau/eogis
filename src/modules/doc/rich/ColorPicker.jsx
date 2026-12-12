@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useAnchor } from '../../../ui/useAnchor';
 
 // Office-like palette: a row of base colours, then lighter and darker shades.
-const BASE = ['#000000', '#404040', '#7f7f7f', '#c00000', '#e36c09', '#f2b800', '#00a651', '#0070c0', '#1f3864', '#7030a0'];
+export const BASE = ['#000000', '#404040', '#7f7f7f', '#c00000', '#e36c09', '#f2b800', '#00a651', '#0070c0', '#1f3864', '#7030a0'];
 const ROWS = [
   ['#ffffff', '#f2f2f2', '#d9d9d9', '#f4cccc', '#fce5cd', '#fff2cc', '#d9ead3', '#cfe2f3', '#d9e1f2', '#e4d7f0'],
   ['#f8f8f8', '#bfbfbf', '#a6a6a6', '#ea9999', '#f9cb9c', '#ffe599', '#b6d7a8', '#9fc5e8', '#b4c6e7', '#c9b2e0'],

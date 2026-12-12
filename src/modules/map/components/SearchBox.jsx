@@ -7,8 +7,11 @@ import { geocode } from '../model/geocoder';
 import { mapHandle } from '../mapHandle';
 import { useMapStore } from '../mapStore';
 
-/** Address search: sent to Nominatim only when the user presses Enter (usage policy: no autocomplete). */
-export function SearchBox() {
+/**
+ * Address search: sent to Nominatim only when the user presses Enter (usage policy: no autocomplete).
+ * phone: a full-width pill floating over the map.
+ */
+export function SearchBox({ phone = false }) {
   const { t, language } = useT();
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
@@ -59,7 +62,7 @@ export function SearchBox() {
   };
 
   return (
-    <div ref={root} className="relative me-1">
+    <div ref={root} className={phone ? 'relative' : 'relative me-1'}>
       <form
         ref={formRef}
         role="search"
@@ -67,9 +70,9 @@ export function SearchBox() {
           e.preventDefault();
           run();
         }}
-        className="flex h-8 items-center rounded-md border border-neutral-300 dark:border-neutral-700"
+        className={phone ? 'flex h-12 items-center rounded-full bg-white pe-1 shadow-[0_2px_10px_rgb(0_0_0/0.25)] dark:bg-neutral-900' : 'flex h-8 items-center rounded-md border border-neutral-300 dark:border-neutral-700'}
       >
-        <Search size={15} className="ms-2 muted" aria-hidden />
+        <Search size={phone ? 19 : 15} className={phone ? 'ms-4 muted' : 'ms-2 muted'} aria-hidden />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -77,16 +80,17 @@ export function SearchBox() {
           placeholder={t('map.search.placeholder')}
           aria-label={t('map.search.label')}
           title={t('map.search.hint')}
-          className="h-full w-44 bg-transparent px-2 text-sm outline-hidden lg:w-56"
+          enterKeyHint="search"
+          className={phone ? 'h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-hidden' : 'h-full w-44 bg-transparent px-2 text-sm outline-hidden lg:w-56'}
         />
         {q && (
-          <button type="button" className="icon-btn me-0.5 h-6 w-6" aria-label={t('map.search.clear')} onClick={() => (setQ(''), setResults(null))}>
-            <X size={13} />
+          <button type="button" className={phone ? 'icon-btn h-10 w-10' : 'icon-btn me-0.5 h-6 w-6'} aria-label={t('map.search.clear')} onClick={() => (setQ(''), setResults(null))}>
+            <X size={phone ? 18 : 13} />
           </button>
         )}
       </form>
       {(results || busy) && (
-        <div className="surface z-50 w-80 py-1 shadow-xl" role="listbox" style={pos || { position: 'fixed', visibility: 'hidden' }}>
+        <div className={phone ? 'surface z-50 w-[calc(100vw-1.5rem)] py-1 shadow-xl' : 'surface z-50 w-80 py-1 shadow-xl'} role="listbox" style={pos || { position: 'fixed', visibility: 'hidden' }}>
           {busy && <p className="px-3 py-2 text-sm muted">{t('map.search.searching')}</p>}
           {!busy && error && <p className="px-3 py-2 text-sm text-red-600">{t('map.search.error')}</p>}
           {!busy && !error && results?.length === 0 && <p className="px-3 py-2 text-sm muted">{t('map.search.none')}</p>}

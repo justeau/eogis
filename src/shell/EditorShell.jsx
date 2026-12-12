@@ -6,6 +6,8 @@ import { Header } from './Header';
 import { FileMenu } from './FileMenu';
 import { StatusIndicator } from './StatusIndicator';
 import { useFileActions } from './useFileActions';
+import { useIsPhone } from '../ui/useIsPhone';
+import { PhoneTopBar } from '../phone/PhoneTopBar';
 
 /** Common frame of every editor: header with file name, status and File menu, plus shortcuts. */
 export function EditorShell({ children, toolbar }) {
@@ -13,6 +15,7 @@ export function EditorShell({ children, toolbar }) {
   const doc = useDocumentStore((s) => s.doc);
   const { openFile, save } = useFileActions();
   const Icon = MODULES[doc.module].icon;
+  const phone = useIsPhone();
 
   // Keyboard shortcuts (Ctrl+N is reserved by browsers and cannot be overridden).
   useEffect(() => {
@@ -60,18 +63,22 @@ export function EditorShell({ children, toolbar }) {
 
   return (
     <div className="editor-root flex h-dvh flex-col">
-      <Header>
-        <span className="mx-1 h-6 border-s border-neutral-200 dark:border-neutral-800" aria-hidden />
-        <Icon size={18} className={`shrink-0 ${MODULES[doc.module].color}`} aria-label={t(`module.${doc.module}`)} />
-        <h1 className="min-w-0 truncate text-sm font-medium" title={doc.name}>
-          {doc.dirty && <span className="text-amber-500">● </span>}
-          {doc.name}
-        </h1>
-        <StatusIndicator />
-        <div className="ms-auto flex items-center">
-          <FileMenu />
-        </div>
-      </Header>
+      {phone ? (
+        <PhoneTopBar />
+      ) : (
+        <Header>
+          <span className="mx-1 h-6 border-s border-neutral-200 dark:border-neutral-800" aria-hidden />
+          <Icon size={18} className={`shrink-0 ${MODULES[doc.module].color}`} aria-label={t(`module.${doc.module}`)} />
+          <h1 className="min-w-0 truncate text-sm font-medium" title={doc.name}>
+            {doc.dirty && <span className="text-amber-500">● </span>}
+            {doc.name}
+          </h1>
+          <StatusIndicator />
+          <div className="ms-auto flex items-center">
+            <FileMenu />
+          </div>
+        </Header>
+      )}
       {toolbar && (
         <div className="no-print flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b border-neutral-200 px-3 dark:border-neutral-800">
           {toolbar}

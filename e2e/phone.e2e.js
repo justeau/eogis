@@ -1,5 +1,5 @@
-// The phone layout (screens narrower than 768 px): fewer tools at first, the language and theme in
-// the File menu, the slides above a strip of thumbnails, the text as a reading column.
+// The phone layout (screens narrower than 768 px): reading first, five large actions at the
+// bottom, bottom sheets for everything else; the map full screen with floating controls.
 import { test, expect } from '@playwright/test';
 import { fresh } from './helpers';
 
@@ -15,72 +15,76 @@ async function openTemplate(page, context, id) {
   await page.locator('dialog[open] .btn-primary').click();
   await page.waitForURL((u) => !u.pathname.startsWith('/templates'));
 }
+const button = (page, name) => page.getByRole('button', { name, exact: true });
 
-test('the toolbar shows the other tools on demand', async ({ page, context }) => {
-  await openTemplate(page, context, 'sheet/budget-family');
-  const font = page.getByRole('combobox', { name: 'Police' });
-  await expect(page.getByRole('button', { name: 'Gras' })).toBeVisible();
-  await expect(font).toBeHidden();
-  await page.getByRole('button', { name: "Plus d'outils" }).click();
-  await expect(font).toBeVisible();
-  await page.getByRole('button', { name: "Moins d'outils" }).click();
-  await expect(font).toBeHidden();
+test('text: read first, then edit with the action bar and the Format sheet', async ({ page, context }) => {
+  await openTemplate(page, context, 'doc/report-project');
+  const text = page.locator('.doc-reading .ProseMirror');
+  await expect(text).toHaveAttribute('contenteditable', 'false');
+  await expect(page.locator('.doc-sheet')).toHaveCount(0);
+  await button(page, 'Modifier').click();
+  await expect(text).toHaveAttribute('contenteditable', 'true');
+  await button(page, 'Format').click();
+  const sheet = page.getByRole('dialog', { name: 'Format' });
+  await expect(sheet.getByRole('tab', { name: 'Paragraphe' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Fermer' }).click();
+  await button(page, 'Terminer').click();
+  await expect(text).toHaveAttribute('contenteditable', 'false');
 });
 
-test('language and theme are in the File menu, without shortcuts', async ({ page, context }) => {
+test('the ⋮ menu holds language and theme, without keyboard shortcuts', async ({ page, context }) => {
   await openTemplate(page, context, 'map/world-color');
-  await expect(page.locator('#lang')).toBeHidden();
-  await page.getByRole('button', { name: 'Fichier' }).click();
+  await expect(page.locator('#lang')).toHaveCount(0);
+  await button(page, 'Fichier').click();
   const menu = page.getByRole('menu');
   await expect(menu.getByText('Ctrl+S', { exact: true })).toBeHidden();
   await menu.getByRole('menuitem', { name: /English/ }).click();
-  await expect(page.getByRole('button', { name: 'File' })).toBeVisible();
-  await page.getByRole('button', { name: 'File' }).click();
+  await button(page, 'File').click();
   await page.getByRole('menuitem', { name: /dark theme/i }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
-test('slides: the slide fills the width, thumbnails below', async ({ page, context }) => {
-  await openTemplate(page, context, 'slides/annual-results');
-  const rail = page.getByRole('navigation', { name: /diapositives/i });
-  const frame = await page.locator('.edit-frame').boundingBox();
-  const strip = await rail.boundingBox();
-  expect(strip.y).toBeGreaterThan(frame.y + frame.height - 1);
-  expect(frame.width).toBeGreaterThan(300);
-});
-
-test('text: a reading column without page sheets', async ({ page, context }) => {
-  await openTemplate(page, context, 'doc/report-project');
-  await expect(page.locator('.doc-reading .ProseMirror')).toBeVisible();
-  await expect(page.locator('.doc-sheet')).toHaveCount(0);
-  const h1 = page.locator('.ProseMirror h1').first();
-  expect(await h1.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(20);
-});
-
-test('the toolbar sits at the bottom, its menus open upwards', async ({ page, context }) => {
-  await openTemplate(page, context, 'doc/report-project');
-  const bar = await page.locator('.toolbar-frame').boundingBox();
-  expect(bar.y + bar.height).toBeGreaterThan(860 - 2);
-  await page.getByRole('button', { name: "Plus d'outils" }).click();
-  await page.getByRole('button', { name: 'Alignement' }).click();
-  const menu = await page.getByRole('menu').boundingBox();
-  const button = await page.getByRole('button', { name: 'Alignement' }).boundingBox();
-  expect(menu.y + menu.height).toBeLessThanOrEqual(button.y);
-});
-
-test('map: the bar floats over the map', async ({ page, context }) => {
-  await openTemplate(page, context, 'map/world-color');
-  const map = await page.locator('.ol-viewport').boundingBox();
-  const bar = await page.locator('.toolbar-floating').boundingBox();
-  expect(bar.y).toBeGreaterThan(map.y);
-  expect(bar.y + bar.height).toBeLessThan(map.y + map.height);
-});
-
-test('spreadsheet: larger cells, a tap selects the cell under the finger', async ({ page, context }) => {
+test('spreadsheet: tap to select, tap again to type in the entry bar', async ({ page, context }) => {
   await openTemplate(page, context, 'sheet/budget-family');
-  const cell = page.locator('[data-cell][data-r="8"][data-c="0"]').first();
+  const cell = page.locator('[data-cell][data-r="7"][data-c="0"]').first();
   const box = await cell.boundingBox();
   expect(box.height).toBeGreaterThan(26);
   await page.mouse.click(box.x + 20, box.y + box.height / 2);
-  await expect(page.getByRole('textbox', { name: 'Adresse de la cellule' })).toHaveValue('A9');
+  await expect(page.getByLabel('Adresse de la cellule')).toHaveText('A8');
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  const entry = page.locator('#sheet-phone-entry');
+  await expect(entry).toBeFocused();
+  await entry.fill('Allocations familiales');
+  await button(page, 'Terminer').first().click();
+  await expect(cell).toContainText('Allocations familiales');
+});
+
+test('slides: thumbnails below, a swipe changes slide, Format follows the selection', async ({ page, context }) => {
+  await openTemplate(page, context, 'slides/annual-results');
+  const frame = await page.locator('.edit-frame').boundingBox();
+  const strip = await page.getByRole('navigation', { name: /diapositives/i }).boundingBox();
+  expect(strip.y).toBeGreaterThan(frame.y + frame.height - 1);
+  await page.evaluate(() => {
+    const stage = document.querySelector('.slides-stage');
+    const touch = (x) => new Touch({ identifier: 1, target: stage, clientX: x, clientY: 300 });
+    stage.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(330)], changedTouches: [touch(330)], bubbles: true }));
+    stage.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(100)], bubbles: true }));
+  });
+  await expect(page.getByRole('button', { name: 'Diapositive 2' })).toHaveAttribute('aria-current', 'true');
+  await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.2);
+  await button(page, 'Format').click();
+  await expect(page.getByRole('tab', { name: 'Organiser' })).toBeVisible();
+});
+
+test('map: full screen, + to draw a point, a card for the tapped object', async ({ page, context }) => {
+  await openTemplate(page, context, 'map/world-color');
+  await expect(page.getByRole('searchbox').or(page.getByLabel(/rechercher/i)).first()).toBeVisible();
+  await button(page, 'Ajouter').click();
+  await page.getByRole('dialog', { name: 'Ajouter' }).getByRole('button', { name: 'Point', exact: true }).click();
+  const map = await page.locator('.ol-viewport').boundingBox();
+  await page.mouse.click(map.x + map.width / 2, map.y + map.height * 0.4);
+  await expect(page.getByRole('complementary', { name: 'Point' })).toBeVisible();
+  await button(page, 'Fermer').first().click();
+  await page.mouse.click(map.x + map.width / 2, map.y + map.height * 0.4);
+  await expect(button(page, 'Zoomer dessus')).toBeVisible();
 });

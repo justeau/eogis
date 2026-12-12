@@ -120,7 +120,7 @@ export function PageView({ editor, page, styles, pages, zoom, title, date, onZoo
   if (reading)
     return (
       <div ref={area} className="doc-area doc-reading doc-scroll min-h-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && editor?.commands.focus('end')}>
-        <div className="doc-sheets" style={{ ...vars, '--page-h': 'auto', '--m-top': '20px', '--m-right': '18px', '--m-bottom': '48px', '--m-left': '18px' }}>
+        <div className="doc-sheets" style={{ ...vars, '--page-h': 'auto', '--m-top': '20px', '--m-right': '18px', '--m-bottom': '112px', '--m-left': '18px' }}>
           <EditorContent editor={editor} />
         </div>
       </div>

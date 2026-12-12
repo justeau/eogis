@@ -11,12 +11,14 @@ import { useShare } from './useShare';
 import { useIsPhone } from '../ui/useIsPhone';
 import { useTheme } from '../theme/useTheme';
 import { LANGUAGES } from '../i18n/languages';
+import { EllipsisVertical } from 'lucide-react';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const mod = isMac ? '⌘' : 'Ctrl+';
 
 /** The single File menu, identical in every module. */
-export function FileMenu() {
+/** phone: an icon-only ⋮ button (phone top bar). */
+export function FileMenu({ phone: phoneBar = false }) {
   const { t, language, setLanguage } = useT();
   const phone = useIsPhone();
   const { isDark, toggleTheme } = useTheme();
@@ -51,7 +53,11 @@ export function FileMenu() {
 
   return (
     <>
-      <Menu label={t('file.menu')} items={items} align="end" />
+      {phoneBar ? (
+        <Menu label={<EllipsisVertical size={21} aria-hidden />} ariaLabel={t('file.menu')} items={items} align="end" chevron={false} buttonClassName="icon-btn h-10 w-10 shrink-0" />
+      ) : (
+        <Menu label={t('file.menu')} items={items} align="end" />
+      )}
       <ExportDialog open={exporting} onClose={() => setExporting(false)} />
       <PromptDialog
         open={renaming}

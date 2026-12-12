@@ -12,6 +12,7 @@ import { useGridKeyboard } from './useGridKeyboard';
 import { useHeaderMenus } from './useHeaderMenus';
 import { PT } from './cellView';
 import { useIsPhone } from '../../../ui/useIsPhone';
+import { PHONE_ENTRY_ID } from '../phone/SheetPhone';
 
 const ChartLayer = lazy(() => import('./ChartLayer'));
 const HEAD_H = 24;
@@ -134,8 +135,14 @@ export function Grid() {
     const r = Number(target.dataset.r);
     const c = Number(target.dataset.c);
     const st = useSheetStore.getState();
+    // Phones: a tap on the active cell types into the entry bar above the keyboard.
+    const again = z !== 1 && !st.editing && st.sel.r === r && st.sel.c === c && !e.shiftKey;
     if (st.editing) st.commitEdit();
     st.select(r, c, e.shiftKey);
+    if (again) {
+      document.getElementById(PHONE_ENTRY_ID)?.focus();
+      return;
+    }
     rootRef.current?.focus();
     dragging.current = { kind: 'cells' };
   };
@@ -191,7 +198,7 @@ export function Grid() {
 
   const onDoubleClick = (e) => {
     const target = e.target.closest('[data-cell]');
-    if (!target) return;
+    if (!target || z !== 1) return;
     const st = useSheetStore.getState();
     st.select(Number(target.dataset.r), Number(target.dataset.c));
     st.startEdit('full', st.displayRaw());

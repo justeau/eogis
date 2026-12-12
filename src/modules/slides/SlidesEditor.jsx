@@ -29,6 +29,8 @@ import { chooseExistingMap } from '../embeds/existingMap';
 import { mediaDrop } from '../media/drop';
 import '../doc/rich/fonts.css';
 import './slides.css';
+import { useIsPhone } from '../../ui/useIsPhone';
+import { SlidesPhone } from './phone/SlidesPhone';
 
 const CLIP_MARK = 'application/x-eogis-slides';
 
@@ -86,6 +88,7 @@ async function loadDeck(doc, t) {
 /** The Presentation module: slides of freely placed objects, saved as OpenDocument (.odp). */
 export default function SlidesEditor() {
   const { t, language } = useT();
+  const phone = useIsPhone();
   const deck = useSlidesStore((s) => s.deck);
   const presenting = useSlidesStore((s) => s.presenting);
   const current = useSlidesStore((s) => s.current);
@@ -409,7 +412,7 @@ export default function SlidesEditor() {
 
   return (
     <div className="slides-editor flex h-full flex-col">
-      <SlidesToolbar insert={insert} onPresent={() => useSlidesStore.getState().present(0)} onSpeaker={openSpeaker} onAlt={setAltFor} />
+      {!phone && <SlidesToolbar insert={insert} onPresent={() => useSlidesStore.getState().present(0)} onSpeaker={openSpeaker} onAlt={setAltFor} />}
       <div className="no-print flex min-h-0 flex-1 max-md:flex-col-reverse">
         <SlideRail onAdd={insert.slide} />
         <div
@@ -449,6 +452,7 @@ export default function SlidesEditor() {
           </div>
         </div>
       </div>
+      {phone && <SlidesPhone insert={insert} onPresent={() => useSlidesStore.getState().present(0)} onAlt={setAltFor} />}
       <PrintDeck />
       <MapEmbedHost />
       <MediaHost />

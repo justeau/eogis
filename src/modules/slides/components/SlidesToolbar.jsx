@@ -47,7 +47,6 @@ import {
 } from "../model/deck";
 import { SHAPE_KINDS } from "../model/shapes";
 import { useSlidesStore } from "../slidesStore";
-import { More, ToolbarFrame } from "../../../ui/PhoneToolbar";
 
 const isMac =
   typeof navigator !== "undefined" &&
@@ -607,12 +606,12 @@ export function SlidesToolbar({ insert, onPresent, onSpeaker, onAlt }) {
   return (
     // One row: the editing tools scroll sideways when the window is narrow; the deck menus and
     // "Present" stay in view at the end.
-    <ToolbarFrame
+    <div
       className="no-print flex h-11 shrink-0 items-center gap-0.5 whitespace-nowrap border-b border-neutral-200 px-3 dark:border-neutral-800"
       role="toolbar"
       aria-label={t("slides.toolbar")}
     >
-      <div className="toolbar-scroll flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
         <Btn
           icon={Undo2}
           label={t("doc.undo")}
@@ -649,7 +648,6 @@ export function SlidesToolbar({ insert, onPresent, onSpeaker, onAlt }) {
           onClick={insert.text}
         />
         <Btn icon={ImagePlus} label={t("doc.image")} onClick={insert.image} />
-        <More>
         <Btn icon={Shapes} label={t("media.insert")} onClick={insert.media} />
         <Menu
           label={<Square size={16} aria-hidden />}
@@ -685,7 +683,6 @@ export function SlidesToolbar({ insert, onPresent, onSpeaker, onAlt }) {
             { label: t("embed.map.existing"), onSelect: insert.existingMap },
           ]}
         />
-        </More>
         {(sel.length > 0 || edited) && <Sep />}
         {edited && textEditor && TEXT_TYPES.has(edited.type) ? (
           <TextTools editor={textEditor} o={edited} theme={theme} />
@@ -706,17 +703,15 @@ export function SlidesToolbar({ insert, onPresent, onSpeaker, onAlt }) {
           </>
         )}
       </div>
-      <More>
-        <Sep />
-        <SlideMenus deck={deck} slide={slide} />
-        <Sep />
-        <Btn
-          icon={MonitorSpeaker}
-          text
-          label={t("slides.speaker")}
-          onClick={onSpeaker}
-        />
-      </More>
+      <Sep />
+      <SlideMenus deck={deck} slide={slide} />
+      <Sep />
+      <Btn
+        icon={MonitorSpeaker}
+        text
+        label={t("slides.speaker")}
+        onClick={onSpeaker}
+      />
       <button
         type="button"
         className="btn-primary h-8 shrink-0 bg-mod-slides-ink hover:bg-mod-slides-ink/90"
@@ -726,7 +721,7 @@ export function SlidesToolbar({ insert, onPresent, onSpeaker, onAlt }) {
         <Play size={15} aria-hidden />
         <span>{t("slides.present")}</span>
       </button>
-    </ToolbarFrame>
+    </div>
   );
 }
 

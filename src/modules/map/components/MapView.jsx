@@ -23,6 +23,7 @@ import { resolveStyle } from '../model/simplestyle';
 import { buildThematic } from '../model/thematic';
 import { areaOf, formatArea, formatLength, lengthOf } from '../model/measure';
 import { mapHandle } from '../mapHandle';
+import { isPhone } from '../../../ui/useIsPhone';
 
 const fmt = new GeoJSON({ featureProjection: 'EPSG:3857', dataProjection: 'EPSG:4326' });
 const readGeom = (g) => (g ? fmt.readGeometry(g) : null);
@@ -144,7 +145,8 @@ export function MapView({ dark, onTextPoint }) {
       const hit = map.forEachFeatureAtPixel(e.pixel, (f) => f, { layerFilter: (l) => l === c.layer || l === c.symbolLayer, hitTolerance: 4 });
       const st = useMapStore.getState();
       st.select(hit ? hit.get('uid') : null);
-      if (hit && !st.panel) st.setPanel('style');
+      // Phones show a small card for the tapped object first (its Style button opens the panel).
+      if (hit && !st.panel && !isPhone()) st.setPanel('style');
     });
 
     // Initial view: the one saved in the file, otherwise the data.

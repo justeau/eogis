@@ -118,60 +118,9 @@ html[data-route] .boot, .boot.is-live { display: flex; flex-direction: column; h
   }
 }
 
-/* Phone toolbars (src/ui/PhoneToolbar.jsx): no effect on screens of 768 px and more. */
-.phone-more {
-  display: contents;
-}
-@media (max-width: 767px) {
-  /* The bar goes to the bottom of the editor (last in its flex column). */
-  .toolbar-frame {
-    order: 99;
-    height: 3rem;
-    border-top-width: 1px;
-    border-bottom-width: 0;
-    background: var(--color-white);
-  }
-  .dark .toolbar-frame {
-    background: var(--color-neutral-950);
-  }
-  .toolbar-frame:not([data-expanded]) .phone-more {
-    display: none;
-  }
-  /* Expanded: a sheet rising from the bar, over at most half of the screen. */
-  .toolbar-frame[data-expanded],
-  .toolbar-frame[data-expanded] .toolbar-scroll {
-    flex-wrap: wrap;
-    height: auto;
-    overflow: visible;
-    row-gap: 0.25rem;
-  }
-  .toolbar-frame[data-expanded] {
-    max-height: 55dvh;
-    overflow-y: auto;
-    padding-block: 0.5rem;
-    border-radius: 1rem 1rem 0 0;
-    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.12);
-  }
-  .toolbar-frame[data-expanded] .toolbar-scroll {
-    flex-basis: 100%;
-  }
-  /* The map's bar floats over the map. */
-  .toolbar-frame.toolbar-floating {
-    border-width: 1px;
-    border-radius: 1rem;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
-  }
-  /* Finger-sized buttons. */
-  .toolbar-frame .icon-btn {
-    min-width: 2.5rem;
-    height: 2.5rem;
-  }
-  .toolbar-more {
-    position: sticky;
-    inset-inline-end: 0;
-    margin-inline-start: auto;
-    background: inherit;
-  }
+/* Phone map: pinch to zoom, the zoom buttons would sit under the search pill. */
+.map-phone .ol-zoom {
+  display: none;
 }
 
 @media print {

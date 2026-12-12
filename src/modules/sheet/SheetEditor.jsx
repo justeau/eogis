@@ -24,6 +24,8 @@ import { PrintSheet } from './components/PrintSheet';
 import { PrintDialog, CondDialog, ChartDialog } from './components/SheetDialogs';
 import '../doc/rich/fonts.css';
 import './sheet.css';
+import { useIsPhone } from '../../ui/useIsPhone';
+import { SheetPhone } from './phone/SheetPhone';
 
 const DEFAULT_FONT = { font: 'Calibri', size: 11 };
 
@@ -72,6 +74,7 @@ function lossFor(book, ext) {
 /** The Spreadsheet module. */
 export default function SheetEditor() {
   const { t, language } = useT();
+  const phone = useIsPhone();
   const [ready, setReady] = useState(false);
   const [saveChoice, setSaveChoice] = useState(null); // { resolve, loss, ext }
   const confirmed = useRef(null); // extension the user agreed to save to despite losses
@@ -174,15 +177,15 @@ export default function SheetEditor() {
   return (
     <div className="flex h-full flex-col">
       <PrintSheet />
-      <SheetToolbar />
-      <FormulaBar />
+      {!phone && <SheetToolbar />}
+      {!phone && <FormulaBar />}
       <div className="no-print flex min-h-0 flex-1">
         <div className="min-w-0 flex-1">
           <Grid />
         </div>
       </div>
       <SheetTabs />
-      <StatusBar />
+      {phone ? <SheetPhone /> : <StatusBar />}
       <PrintDialog />
       <CondDialog />
       <ChartDialog />

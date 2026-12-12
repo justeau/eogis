@@ -7,7 +7,7 @@ import { useAnchor } from './useAnchor';
  * items: [{ label, onSelect, shortcut?, disabled?, hint? } | 'separator']
  */
 /** ariaLabel: the button's name when its visible label is (or may be, on small screens) only an icon. */
-export function Menu({ label, ariaLabel, items, align = 'start', buttonClassName = 'btn-ghost' }) {
+export function Menu({ label, ariaLabel, items, align = 'start', buttonClassName = 'btn-ghost', chevron = true }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const listRef = useRef(null);
@@ -53,7 +53,7 @@ export function Menu({ label, ariaLabel, items, align = 'start', buttonClassName
         onClick={() => setOpen((o) => !o)}
       >
         {label}
-        <ChevronDown size={14} aria-hidden />
+        {chevron && <ChevronDown size={14} aria-hidden />}
       </button>
       {open && (
         <div ref={listRef} role="menu" onKeyDown={onListKey} style={pos || { position: 'fixed', visibility: 'hidden' }} className="surface z-50 min-w-56 py-1 shadow-lg">

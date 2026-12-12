@@ -41,7 +41,6 @@ import { FONTS, FONT_SIZES } from './fonts';
 import { resolveStyles } from './page';
 import { BLOCKS } from '../blocks';
 import { mediaColor, recolorMedia } from '../../media/library';
-import { More } from '../../../ui/PhoneToolbar';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const kbd = (k) => (isMac ? `⌘${k}` : `Ctrl+${k}`);
@@ -66,12 +65,12 @@ export function Btn({ icon: Icon, label, shortcut, active, disabled, onClick }) 
 export const Sep = () => <span className="mx-1 h-5 shrink-0 border-s border-neutral-200 dark:border-neutral-700" aria-hidden />;
 
 const selectCls = 'h-8 shrink-0 rounded-md border-0 bg-transparent py-0 ps-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800';
-const ALIGN_ICONS = { left: TextAlignStart, center: TextAlignCenter, right: TextAlignEnd, justify: TextAlignJustify };
-const LINE_HEIGHTS = [1, 1.15, 1.5, 2, 2.5, 3];
+export const ALIGN_ICONS = { left: TextAlignStart, center: TextAlignCenter, right: TextAlignEnd, justify: TextAlignJustify };
+export const LINE_HEIGHTS = [1, 1.15, 1.5, 2, 2.5, 3];
 const check = (on) => (on ? '✓' : undefined);
 
-export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blockCtx }) {
-  const { t } = useT();
+/** Formatting state at the cursor and the commands that depend on it (computer toolbar, phone sheets). */
+export function useRichFormat(editor) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => {
@@ -142,6 +141,12 @@ export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blo
   const sizes = [...FONT_SIZES];
   if (effSize && !sizes.includes(effSize)) sizes.push(effSize);
   sizes.sort((a, b) => a - b);
+  return { s, styles, blockStyle, effFont, effSize, chain, style, setStyle, setFont, setSize, fonts, sizes };
+}
+
+export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blockCtx }) {
+  const { t } = useT();
+  const { s, styles, chain, style, setStyle, effFont, setFont, effSize, setSize, fonts, sizes } = useRichFormat(editor);
 
   const insertItems = [
     ...BLOCKS.filter((b) => ['image', 'media', 'table', 'table-file', 'map', 'map-existing'].includes(b.id)).map((b) => ({ label: t(b.key), onSelect: () => b.run(editor, blockCtx) })),
@@ -173,7 +178,6 @@ export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blo
         <option value="quote">{t('doc.quote')}</option>
         <option value="code">{t('doc.code-block')}</option>
       </select>
-      <More>
       <select value={effFont} onChange={(e) => setFont(e.target.value)} aria-label={t('doc.font')} className={`${selectCls} w-36 pe-7`}>
         {fonts.map((f) => (
           <option key={f} value={f}>
@@ -188,12 +192,10 @@ export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blo
           </option>
         ))}
       </select>
-      </More>
       <Sep />
       <Btn icon={Bold} label={t('doc.bold')} shortcut={kbd('B')} active={s.bold} onClick={() => chain().toggleBold().run()} />
       <Btn icon={Italic} label={t('doc.italic')} shortcut={kbd('I')} active={s.italic} onClick={() => chain().toggleItalic().run()} />
       <Btn icon={Underline} label={t('doc.underline')} shortcut={kbd('U')} active={s.underline} onClick={() => chain().toggleUnderline().run()} />
-      <More>
       <Btn icon={Strikethrough} label={t('doc.strike')} shortcut={isMac ? '⇧⌘X' : 'Ctrl+Shift+X'} active={s.strike} onClick={() => chain().toggleStrike().run()} />
       <Btn icon={Superscript} label={t('doc.superscript')} active={s.sup} onClick={() => chain().unsetSubscript().toggleSuperscript().run()} />
       <Btn icon={Subscript} label={t('doc.subscript')} active={s.sub} onClick={() => chain().unsetSuperscript().toggleSubscript().run()} />
@@ -232,13 +234,10 @@ export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blo
       />
       <Btn icon={ListIndentDecrease} label={t('doc.outdent')} shortcut={kbd('[')} onClick={() => chain().indent(-1).run()} />
       <Btn icon={ListIndentIncrease} label={t('doc.indent')} shortcut={kbd(']')} onClick={() => chain().indent(1).run()} />
-      </More>
       <Sep />
       <Btn icon={List} label={t('doc.bullet-list')} active={s.bullet} onClick={() => chain().toggleBulletList().run()} />
       <Btn icon={ListOrdered} label={t('doc.ordered-list')} active={s.ordered} onClick={() => chain().toggleOrderedList().run()} />
-      <More>
-        <Btn icon={ListChecks} label={t('doc.task-list')} active={s.task} onClick={() => chain().toggleTaskList().run()} />
-      </More>
+      <Btn icon={ListChecks} label={t('doc.task-list')} active={s.task} onClick={() => chain().toggleTaskList().run()} />
       <Btn icon={Link2} label={t('doc.link')} shortcut={kbd('K')} active={s.link} onClick={onLink} />
       <Sep />
       <Menu
@@ -252,10 +251,8 @@ export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blo
         items={insertItems}
         buttonClassName="btn-ghost h-8 shrink-0 px-2 py-0"
       />
-      <More>
       <Btn icon={FileCog} label={t('doc.page-setup')} onClick={onPageSetup} />
       <Btn icon={CaseSensitive} label={t('doc.styles')} onClick={onStyles} />
-      </More>
       {s.table && (
         <>
           <Sep />
@@ -309,10 +306,8 @@ export function RichToolbar({ editor, onLink, onFind, onPageSetup, onStyles, blo
           {s.imageColor && <ColorPicker icon={PaintBucket} label={t('media.recolor')} value={s.imageColor} customLabel={t('doc.color-custom')} onPick={(c) => c && chain().updateAttributes('image', { src: recolorMedia(editor.getAttributes('image').src, c) || editor.getAttributes('image').src }).run()} />}
         </>
       )}
-      <More>
-        <span className="ms-auto" />
-        <Btn icon={Search} label={t('doc.find')} shortcut={kbd('F')} onClick={onFind} />
-      </More>
+      <span className="ms-auto" />
+      <Btn icon={Search} label={t('doc.find')} shortcut={kbd('F')} onClick={onFind} />
     </>
   );
 }

@@ -30,7 +30,7 @@ import { insertExistingMap, insertMap, insertTableFromFile, pasteTsvAsTable } fr
 import { SlashMenu } from './SlashMenu';
 import './rich/fonts.css';
 import './doc.css';
-import { ToolbarFrame } from '../../ui/PhoneToolbar';
+import { DocPhone } from './phone/DocPhone';
 import { useIsPhone } from '../../ui/useIsPhone';
 
 const SIZE_WARNING = 15 * 1024 * 1024;
@@ -366,9 +366,11 @@ function RichEditor({ initial }) {
 
   return (
     <div className="flex h-full flex-col">
-      <ToolbarFrame className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
-        {editor && <RichToolbar editor={editor} onLink={openLinkDialog} onFind={() => setFind({ replace: false })} onPageSetup={() => setDialog('page')} onStyles={() => setDialog('styles')} blockCtx={ctxProxy} />}
-      </ToolbarFrame>
+      {!phone && (
+        <div className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
+          {editor && <RichToolbar editor={editor} onLink={openLinkDialog} onFind={() => setFind({ replace: false })} onPageSetup={() => setDialog('page')} onStyles={() => setDialog('styles')} blockCtx={ctxProxy} />}
+        </div>
+      )}
       {find && (
         <FindBar
           editor={editor}
@@ -395,6 +397,7 @@ function RichEditor({ initial }) {
           ))}
         </select>
       </div>
+      {phone && editor && <DocPhone editor={editor} onLink={openLinkDialog} onFind={() => setFind({ replace: false })} onPageSetup={() => setDialog('page')} onStyles={() => setDialog('styles')} blockCtx={ctxProxy} />}
       <SlashMenu />
       <MapEmbedHost />
       <MediaHost />
