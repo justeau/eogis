@@ -1,12 +1,13 @@
 'use strict';
 /**
- * EoGIS web server for the host (cPanel › Setup Node.js App, Phusion Passenger).
+ * EoGIS web server: a small Node.js application, for any host that runs one (shared hosting with
+ * a Node.js application manager such as cPanel's "Setup Node.js App", a VPS behind a reverse proxy…).
  *
  * The site is static (the built dist/ folder, copied next to this file as site/): this server
  * only sends files, with the security headers, cache rules and redirects of the site.
  * No dependency (Node 18 or newer), no request log (no tracking), no cookie.
  *
- * CommonJS on purpose: Passenger loads the startup file with require().
+ * CommonJS on purpose: some application managers (Phusion Passenger) load the startup file with require().
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -147,8 +148,8 @@ function createHandler(root) {
       const host = String(req.headers.host || '');
       // www.eogis.com → eogis.com (any www. name to the same name without it).
       if (/^www\./i.test(host)) return redirect(res, `https://${host.slice(4)}${req.url}`);
-      // HTTPS ends at the host's Apache. Browsers ignore this header on plain HTTP, so it is always sent;
-      // the HTTP → HTTPS redirect is cPanel's "Force HTTPS Redirect" (Domains).
+      // HTTPS ends at the host's web server or proxy in front of this one. Browsers ignore this header on
+      // plain HTTP, so it is always sent; the HTTP → HTTPS redirect is the host's job.
       res.setHeader('Strict-Transport-Security', 'max-age=31536000');
 
       let urlPath;

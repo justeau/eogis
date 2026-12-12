@@ -1,7 +1,7 @@
 'use strict';
 /**
- * Startup file of the EoGIS Node.js application (cPanel › Setup Node.js App › "Application startup file").
- * Passenger gives the port; outside Passenger, PORT or 3000.
+ * Startup file of the EoGIS Node.js application (in cPanel: Setup Node.js App › "Application startup file").
+ * The host gives the port (Passenger does it itself); otherwise PORT, or 3000.
  *   node app.js            → http://localhost:3000
  */
 const path = require('node:path');

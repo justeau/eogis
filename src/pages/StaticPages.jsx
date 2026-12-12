@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useT } from '../i18n/I18nProvider';
 import { Header } from '../shell/Header';
 import { Footer } from '../shell/Footer';
-import { SOURCE_URL } from '../config/site';
+import { HOST, SOURCE_URL } from '../config/site';
 
 function Page({ title, children }) {
   useEffect(() => {
@@ -61,7 +61,7 @@ export function PrivacyPage() {
       <h2>{t('privacy.prefs.title')}</h2>
       <p>{t('privacy.prefs.text')}</p>
       <h2>{t('privacy.server.title')}</h2>
-      <p>{t('privacy.server.text')}</p>
+      <p>{t('privacy.server.text', { host: HOST.name || t('privacy.server.host') })}</p>
     </Page>
   );
 }
@@ -91,7 +91,7 @@ export function AboutPage() {
       <p>{t('about.media.text')}</p>
       <h2>{t('about.legal.title')}</h2>
       <p>{t('about.legal.publisher', { email: 'support@eogis.com' })}</p>
-      <p>{t('about.legal.host')}</p>
+      {HOST.name && <p>{t('about.legal.host', { host: [HOST.name, HOST.details].filter(Boolean).join(', ') })}</p>}
     </Page>
   );
 }

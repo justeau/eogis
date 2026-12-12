@@ -1,4 +1,4 @@
-/** The the host server: files, SPA pages, redirects, headers, compression, cache, safety. */
+/** The production server: files, SPA pages, redirects, headers, compression, cache, safety. */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -47,7 +47,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe('the host server', () => {
+describe('production server', () => {
   it('serves the app at / and at every page address, with the security headers', async () => {
     for (const p of ['/', '/doc', '/map?id=1', '/templates', '/privacy']) {
       const r = await get(p);

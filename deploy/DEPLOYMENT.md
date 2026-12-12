@@ -1,12 +1,25 @@
 # Deploying EoGIS
 
-EoGIS is a **static** site served by a small **Node.js application** created in cPanel
-("Setup Node.js App"): `app.js` + `server.js`, **with no dependency** (nothing to install, no "Run NPM Install"),
-and the built site in `site/`. No database, no environment variable.
+EoGIS is a **static** site served by a small **Node.js application**: `app.js` + `server.js`,
+**with no dependency** (nothing to install), and the built site in `site/`. No database, no environment variable.
+It runs on any host that can run a Node.js application (18 or later):
 
-It takes over the eogis.com domain. Other subdomains are not affected: leave them alone.
+- **shared hosting** with a Node.js application manager, such as cPanel's "Setup Node.js App"
+  (Phusion Passenger), offered by many hosts: the step-by-step procedure below;
+- a **VPS or your own server**: run `node app.js` (port `PORT`, 3000 by default) as a service,
+  behind a web server or proxy that handles HTTPS (nginx, Caddy, Apache…).
+
+The procedure below takes over a domain (eogis.com in the examples: use yours). Other subdomains are not affected.
 
 Time: about 45 minutes, 15 of them for an optional rehearsal on a subdomain.
+
+**Before the first release**: the legal notice of the site names its host. Write it in `.env.production.local`
+at the root of the repository (never committed; `npm run release` stops if it is missing):
+
+```bash
+VITE_HOST_NAME="Name of the host"
+VITE_HOST_DETAILS="postal address, country — phone number"
+```
 
 cPanel labels below are given in English; in the French cPanel they read, for example,
 "Domaines", "Gestionnaire de fichiers", "Métriques", "Forcer la redirection HTTPS".
@@ -85,7 +98,7 @@ To check everything without touching eogis.com: use an existing subdomain or cre
 3. **cPanel › Domains**: check that **"Force HTTPS Redirect"** is on for eogis.com
    (and for `www.eogis.com` if it exists; the server redirects `www.eogis.com` to `eogis.com` anyway).
 4. Recommended (no audience measurement): **cPanel › Metrics**: turn off AWStats/Webalizer for eogis.com
-   and, under **Raw Access**, untick log archiving. the host's technical logs remain
+   and, under **Raw Access**, untick log archiving. The host's own technical logs remain
    (as the `/privacy` page says).
 
 ## 6. Check
@@ -117,7 +130,7 @@ In a browser (and on a phone):
 - `/privacy` and `/about` ("Source code" link to GitHub, legal notice);
 - an unknown address, for example https://eogis.com/nowhere: you land on the home page.
 
-If you get a host error page or "Incomplete response": **Setup Node.js App › Restart**,
+If you get an error page of the host or "Incomplete response": **Setup Node.js App › Restart**,
 then look at the `stderr.log` file in `~/eogis/` (Passenger writes startup errors there).
 
 ### Service workers at other addresses
