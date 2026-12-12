@@ -11,6 +11,7 @@ const OFM = 'https://tiles.openfreemap.org/styles/';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>';
 const OFM_ATTR = `<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ${OSM_ATTR}`;
 const IGN_ATTR = '© <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener">IGN – Géoplateforme</a>';
+const EOX_ATTR = '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)';
 const GIBS_ATTR = 'NASA Blue Marble, <a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a>';
 
 const ign = (layer, format) =>
@@ -30,6 +31,14 @@ export const BASEMAPS = {
   mobility: { group: 'themes', vector: true, theme: 'mobility', attribution: OFM_ATTR },
   'ign-plan': { group: 'france', url: ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), attribution: IGN_ATTR, maxZoom: 19 },
   'ign-ortho': { group: 'imagery', url: ign('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'), attribution: IGN_ATTR, maxZoom: 19, imagery: true },
+  // Worldwide, 10 m per pixel; free for non-commercial use with this credit (s2maps.eu, CC BY-NC-SA 4.0).
+  s2cloudless: {
+    group: 'imagery',
+    url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',
+    attribution: EOX_ATTR,
+    maxZoom: 14,
+    imagery: true,
+  },
   'blue-marble': {
     group: 'imagery',
     url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
@@ -40,7 +49,7 @@ export const BASEMAPS = {
   none: { group: 'none' },
 };
 
-export const BASEMAP_ORDER = ['auto', 'positron', 'dark', 'liberty', 'osm', 'admin', 'outdoors', 'business', 'mobility', 'ign-plan', 'ign-ortho', 'blue-marble', 'none'];
+export const BASEMAP_ORDER = ['auto', 'positron', 'dark', 'liberty', 'osm', 'admin', 'outdoors', 'business', 'mobility', 'ign-plan', 's2cloudless', 'ign-ortho', 'blue-marble', 'none'];
 
 const ofmStyles = {};
 const ofmStyle = (name) => (ofmStyles[name] ??= fetch(`${OFM}${name}`, { credentials: 'omit' }).then((r) => {
@@ -90,4 +99,4 @@ export function createBasemapLayer(id) {
 }
 
 /** Domains contacted by the map, for the CSP and /privacy. */
-export const MAP_DOMAINS = ['tiles.openfreemap.org', 'tile.openstreetmap.org', 'data.geopf.fr', 'gibs.earthdata.nasa.gov', 'nominatim.openstreetmap.org'];
+export const MAP_DOMAINS = ['tiles.openfreemap.org', 'tile.openstreetmap.org', 'data.geopf.fr', 'tiles.maps.eox.at', 'gibs.earthdata.nasa.gov', 'nominatim.openstreetmap.org'];

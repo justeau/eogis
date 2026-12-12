@@ -42,6 +42,7 @@ export const fileName = (title, module) => `${title.replace(/[\\/:*?"<>|]+/g, ' 
  * The template as file content: Uint8Array (.odt, .ods, .odp) or text (.geojson).
  * @param o { images: false } skips pictures that need a browser (chart previews);
  *          { center: [lon, lat] } centres a local-scale map template on the chosen place
+ *          { where: { continent, country } } the continent or country of a map template
  */
 export async function buildFile(tpl, lang, o = {}) {
   const L = templateLang(lang);
@@ -66,8 +67,8 @@ export async function buildFile(tpl, lang, o = {}) {
       return writeOdp(model, { images, title, lang: L });
     }
     case 'map': {
-      const { buildMap } = await import('./build/map');
-      const geo = await buildMap(tpl.map, L, { center: o.center });
+      const [{ buildMap }, { loadPlaces }] = await Promise.all([import('./build/map'), import('./where')]);
+      const geo = await buildMap(tpl.map, L, { center: o.center, where: o.where, places: await loadPlaces() });
       // Boundaries are large: one feature per line keeps the file compact and still readable.
       if (geo.features.length) return `{"type":"FeatureCollection","source":${JSON.stringify(geo.source)},"features":[\n${geo.features.map((f) => JSON.stringify(f)).join(',\n')}\n],"eogis":${JSON.stringify(geo.eogis)}}\n`;
       return `${JSON.stringify(geo, null, 2)}\n`;

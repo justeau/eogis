@@ -12,6 +12,6 @@ export default defineConfig({
   timeout: 30_000,
   workers: 2,
   reporter: [['list']],
-  use: { baseURL: remote || 'http://localhost:4173', channel: 'chrome', locale: 'fr-FR', viewport: { width: 1280, height: 800 } },
+  use: { baseURL: remote || 'http://localhost:4173', channel: 'chrome', locale: 'fr-FR', timezoneId: 'Europe/Paris', viewport: { width: 1280, height: 800 } },
   webServer: remote ? undefined : { command: 'npx vite preview --port 4173 --strictPort', url: 'http://localhost:4173', reuseExistingServer: false, timeout: 30_000 },
 });

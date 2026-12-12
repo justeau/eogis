@@ -43,8 +43,8 @@ const PAGES = {
   },
   '/templates': {
     image: 'templates',
-    fr: { title: '317 modèles gratuits · EoGIS', description: 'CV, courriers, budgets, plannings, présentations, cartes : des modèles prêts à remplir dans le navigateur, en français et en anglais.' },
-    en: { title: '317 free templates · EoGIS', description: 'CVs, letters, budgets, schedules, presentations, maps: templates ready to fill in your browser, in French and English.' },
+    fr: { title: 'Plus de 300 modèles gratuits · EoGIS', description: 'CV, courriers, budgets, plannings, présentations, cartes : des modèles prêts à remplir dans le navigateur, en français et en anglais.' },
+    en: { title: '300+ free templates · EoGIS', description: 'CVs, letters, budgets, schedules, presentations, maps: templates ready to fill in your browser, in French and English.' },
   },
   '/privacy': {
     image: 'home',

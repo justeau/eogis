@@ -100,6 +100,24 @@ function markerStyles(s, color, selected) {
   ];
 }
 
+// A multi-part area is labelled once, inside its largest part (OpenLayers would label every part).
+const labelPoints = new WeakMap();
+function labelGeometry(feature) {
+  const g = feature.getGeometry();
+  if (g?.getType() !== 'MultiPolygon') return g;
+  const known = labelPoints.get(g);
+  if (known && known.rev === g.getRevision()) return known.point;
+  let best = null;
+  let area = -1;
+  for (const poly of g.getPolygons()) {
+    const a = poly.getArea();
+    if (a > area) [best, area] = [poly, a];
+  }
+  const point = best ? best.getInteriorPoint() : g;
+  labelPoints.set(g, { rev: g.getRevision(), point });
+  return point;
+}
+
 function lineOrPolygon(s, kind, { selected, themeColor, showTitle }) {
   const strokeColor = themeColor && kind === 'polygon' ? 'rgba(255,255,255,0.9)' : themeColor && kind === 'line' ? themeColor : s.stroke;
   const width = themeColor && kind === 'polygon' ? 1 : s.strokeWidth;
@@ -109,10 +127,11 @@ function lineOrPolygon(s, kind, { selected, themeColor, showTitle }) {
     new Style({
       fill: kind === 'polygon' ? new Fill({ color: themeColor ? rgba(themeColor, 0.85) : rgba(s.fill, s.fillOpacity) }) : undefined,
       stroke: width > 0 ? new Stroke({ color: strokeColor.startsWith('#') ? rgba(strokeColor, s.strokeOpacity) : strokeColor, width }) : undefined,
-      text: showTitle ? label(s.title) : undefined,
+      text: showTitle && kind !== 'polygon' ? label(s.title) : undefined,
       zIndex: selected ? 10 : 1,
     })
   );
+  if (showTitle && kind === 'polygon') styles.push(new Style({ geometry: labelGeometry, text: label(s.title), zIndex: 3 }));
   return styles;
 }
 

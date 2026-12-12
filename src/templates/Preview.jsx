@@ -3,7 +3,7 @@
  * the first page of a text, the top of the first sheet, the first slide; maps show a picture.
  * Everything is laid out at full size, then scaled to the box width.
  */
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { buildModel } from './index';
 import { previewName } from './build/map';
 import { fontCss } from '../modules/doc/rich/fonts';
@@ -41,7 +41,7 @@ function Scaled({ w, h, ratio, children }) {
   );
 }
 
-export function TemplatePreview({ tpl, lang }) {
+export function TemplatePreview({ tpl, lang, continent }) {
   const model = useMemo(() => {
     try {
       return buildModel(tpl, lang);
@@ -54,7 +54,7 @@ export function TemplatePreview({ tpl, lang }) {
   if (tpl.module === 'doc') return <DocPreview doc={model} />;
   if (tpl.module === 'sheet') return <SheetPreview book={model} lang={lang} />;
   if (tpl.module === 'slides') return <SlidePreview deck={model} />;
-  return <MapPreview tpl={tpl} lang={lang} />;
+  return <MapPreview tpl={tpl} lang={lang} continent={continent} />;
 }
 
 // ---- Text ----
@@ -302,9 +302,10 @@ function SlidePreview({ deck }) {
  * Map templates are basemaps, which only tiles can show: their preview is a picture taken
  * from the real map (scripts/map-previews.mjs), not a request to a tile server.
  */
-function MapPreview({ tpl, lang }) {
+function MapPreview({ tpl, lang, continent }) {
   const [failed, setFailed] = useState(false);
-  const src = `/templates/maps/${previewName(tpl, lang)}.webp`;
+  const src = `/templates/maps/${previewName(tpl, lang, continent || undefined)}.webp`;
+  useEffect(() => setFailed(false), [src]);
   return (
     <div className="w-full overflow-hidden bg-neutral-200 dark:bg-neutral-700" style={{ aspectRatio: `1 / ${PREVIEW_RATIO.map}` }}>
       {!failed && <img src={src} alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" onError={() => setFailed(true)} />}

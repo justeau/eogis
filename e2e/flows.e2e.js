@@ -108,7 +108,7 @@ test('Templates: gallery from the home page, search, preview, use (text and slid
   await page.goto('/');
   await page.getByRole('button', { name: 'Nouveau depuis un modèle' }).click();
   await expect(page.getByRole('heading', { name: 'Modèles' })).toBeVisible();
-  await expect(page.locator('[data-template]')).toHaveCount(317);
+  await expect(page.locator('[data-template]')).toHaveCount(318);
   expect(await axe(page, 'main')).toEqual([]);
   // Search folds accents and case, across both languages.
   await page.getByRole('searchbox', { name: 'Rechercher un modèle' }).fill('COMPTE RENDU');
@@ -150,9 +150,38 @@ test('Templates: a city map template is centred on the place searched for', asyn
   await page.getByRole('button', { name: 'Utiliser ce modèle' }).click();
   await expect(page).toHaveURL(/\/map\?id=/);
   await expect(page.getByRole('button', { name: /Commerce et activité/ })).toBeVisible();
-  // The tiles drawn are those of Nantes (column 8121 at zoom 14), not of the example place (Lyon, 8411).
+  // The tiles drawn are those of Nantes (column 8121 at zoom 14), not of the default place (Paris, 8299).
   await tiles;
   await expectClean(seen);
+});
+
+test('Templates: map templates follow the continent and country chosen, guessed from the time zone', async ({ browser }) => {
+  // A visitor in Sydney (the app in English): Australia is chosen for them, France-only templates are hidden.
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, timezoneId: 'Australia/Sydney', locale: 'en-AU' });
+  const page = await context.newPage();
+  const seen = await watch(page);
+  await page.goto('/templates?module=map');
+  const where = page.getByRole('region', { name: 'Where?' });
+  await expect(where.getByRole('combobox', { name: 'Country' })).toHaveValue('AU');
+  await expect(where.getByRole('combobox', { name: 'Continent' })).toHaveValue('oceania');
+  await expect(page.locator('[data-template="map/city-aerial-ign"]')).toHaveCount(0);
+  await page.locator('[data-template="map/continent-color"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-template="map/continent-color"] img')).toHaveAttribute('src', /continent-color-oceania-en\.webp$/);
+  // States to colour: a file of the site, fetched only now, named in English.
+  await page.locator('[data-template="map/country-regions-color"]').click();
+  await page.getByRole('button', { name: 'Use this template' }).click();
+  await expect(page).toHaveURL(/\/map\?id=/);
+  await page.getByRole('button', { name: 'Attribute table' }).click();
+  await expect(page.getByRole('region', { name: 'Attribute table' })).toContainText('New South Wales');
+  // Choosing France brings its own templates back.
+  await page.goto('/templates?module=map');
+  await expect(where.getByRole('combobox', { name: 'Country' })).toHaveValue('AU'); // the choice is kept
+  await where.getByRole('combobox', { name: 'Continent' }).selectOption('europe');
+  await expect(where.getByRole('combobox', { name: 'Country' })).toHaveValue('');
+  await where.getByRole('combobox', { name: 'Country' }).selectOption('FR');
+  await expect(page.locator('[data-template="map/city-aerial-ign"]')).toHaveCount(1);
+  await expectClean(seen);
+  await context.close();
 });
 
 test('Templates: a spreadsheet and a map template open as working documents', async ({ page }) => {

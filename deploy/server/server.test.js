@@ -167,7 +167,7 @@ describe('link preview cards', () => {
     expect(meta(tpl, 'og:image')).toBe('https://eogis.com/share/slides-fr.jpg');
     expect(meta(tpl, 'og:url')).toBe('https://eogis.com/templates?t=slides%2Fpitch-deck');
     const unknown = (await at('/templates?t=nothing')).body;
-    expect(meta(unknown, 'og:title')).toBe('317 modèles gratuits · EoGIS');
+    expect(meta(unknown, 'og:title')).toBe('Plus de 300 modèles gratuits · EoGIS');
   });
 
   it('compresses and revalidates these pages like index.html', async () => {

@@ -30,6 +30,7 @@ const THIRD_PARTY_REQUESTS = [
   { service: 'OpenFreeMap', domain: 'tiles.openfreemap.org', when: 'privacy.when.openfreemap' },
   { service: 'OpenStreetMap', domain: 'tile.openstreetmap.org', when: 'privacy.when.osm' },
   { service: 'IGN Géoplateforme', domain: 'data.geopf.fr', when: 'privacy.when.ign' },
+  { service: 'EOX (Sentinel-2 cloudless)', domain: 'tiles.maps.eox.at', when: 'privacy.when.eox' },
   { service: 'NASA GIBS', domain: 'gibs.earthdata.nasa.gov', when: 'privacy.when.gibs' },
   { service: 'Nominatim (OpenStreetMap)', domain: 'nominatim.openstreetmap.org', when: 'privacy.when.nominatim' },
   { service: 'Wikimedia Commons', domain: 'commons.wikimedia.org, thumb.wikimedia.org, upload.wikimedia.org', when: 'privacy.when.commons' },

@@ -1,22 +1,24 @@
 /**
  * Map templates: a starting point (scale × basemap theme), not example drawings.
- * Each one opens an empty map on the right basemap, centred and zoomed for its scale;
- * the local scales ask where to centre it. "To colour" templates come with editable
- * boundaries (countries, French regions or departments) ready for a thematic map.
+ * Each one opens an empty map on the right basemap, centred and zoomed for its scale, on the
+ * continent, country or place chosen in the gallery (by default the visitor's own country).
+ * "To colour" templates come with editable boundaries ready for a thematic map: countries,
+ * or the states, provinces and regions of a country. A few use French data (IGN) and are
+ * shown only for France (`only: 'FR'`).
  */
 import { def } from '../define';
 import { mapModel } from '../build/map';
 
 /**
  * T(category, id, [fr, en] title, [fr, en] description, spec)
- * spec: { basemap, scale, at?: [lon, lat], zoom?, data?: { set, filter?, label? } }
+ * spec: { basemap, scale, only?: 'FR', at?: [lon, lat], zoom?, data?: { set, filter? } }
  */
 const T = (cat, id, title, desc, spec) => ({ ...def('map', cat, id, title, desc, (t, L) => mapModel(spec, L)), map: spec });
 
 const SCALES = {
   world: ['Monde', 'World'],
-  europe: ['Europe', 'Europe'],
-  france: ['France', 'France'],
+  continent: ['Continent', 'Continent'],
+  country: ['Pays', 'Country'],
   region: ['Région', 'Region'],
   city: ['Ville', 'City'],
   district: ['Quartier', 'Neighbourhood'],
@@ -27,8 +29,8 @@ const title = (scale, fr, en) => [`${SCALES[scale][0]} — ${fr}`, `${SCALES[sca
 
 const NEUTRAL_DESC = {
   world: ['Fond clair et discret à l’échelle du monde, pour y placer vos lieux.', 'A light, quiet basemap of the whole world for your places.'],
-  europe: ['Fond clair et discret centré sur l’Europe.', 'A light, quiet basemap centred on Europe.'],
-  france: ['Fond clair et discret de la France entière.', 'A light, quiet basemap of the whole of France.'],
+  continent: ['Fond clair et discret à l’échelle du continent choisi.', 'A light, quiet basemap of the chosen continent.'],
+  country: ['Fond clair et discret du pays choisi, en entier.', 'A light, quiet basemap of the whole chosen country.'],
   region: ['Fond clair à l’échelle d’une région : choisissez le lieu à l’ouverture.', 'A light basemap at regional scale: pick the place when you open it.'],
   city: ['Fond clair à l’échelle d’une ville : choisissez la ville à l’ouverture.', 'A light basemap at city scale: pick the city when you open it.'],
   district: ['Fond clair à l’échelle d’un quartier, rues et bâtiments compris.', 'A light basemap at neighbourhood scale, with streets and buildings.'],
@@ -44,25 +46,25 @@ const GENERAL = [
 
 const BOUNDARIES = [
   T('boundaries', 'world-admin', title('world', 'frontières', 'borders'), ['Frontières des pays et noms, sans routes ni relief : un fond sobre pour une carte mondiale.', 'Country borders and names, without roads or terrain: a sober basemap for a world map.'], { basemap: 'admin', scale: 'world' }),
-  T('boundaries', 'europe-admin', title('europe', 'pays et régions', 'countries and regions'), ['Pays et grandes régions d’Europe, avec les noms en français.', 'Countries and major regions of Europe, with place names.'], { basemap: 'admin', scale: 'europe' }),
-  T('boundaries', 'france-admin', title('france', 'régions et départements', 'regions and departments'), ['Limites des régions, puis des départements en zoomant, et noms des villes.', 'Borders of regions, then departments as you zoom in, and town names.'], { basemap: 'admin', scale: 'france' }),
-  T('boundaries', 'region-admin', title('region', 'départements et communes', 'counties and municipalities'), ['Limites administratives d’une région jusqu’aux communes : choisissez le lieu à l’ouverture.', 'Administrative borders of a region down to municipalities: pick the place when you open it.'], { basemap: 'admin', scale: 'region' }),
-  T('boundaries', 'city-admin', title('city', 'limites communales', 'municipal boundaries'), ['La commune et ses voisines, avec les noms de lieux, sans le détail des rues.', 'The municipality and its neighbours, with place names, without street detail.'], { basemap: 'admin', scale: 'city' }),
+  T('boundaries', 'continent-admin', title('continent', 'pays et frontières', 'countries and borders'), ['Les pays du continent choisi, leurs frontières et leurs grandes régions, avec les noms dans la langue de l’interface.', 'The countries of the chosen continent, their borders and main regions, with names in the interface language.'], { basemap: 'admin', scale: 'continent' }),
+  T('boundaries', 'country-admin', title('country', 'régions et provinces', 'states and provinces'), ['Le pays choisi avec ses régions, États ou provinces, puis les divisions plus fines en zoomant, et les noms des villes.', 'The chosen country with its states, provinces or regions, then finer divisions as you zoom in, and town names.'], { basemap: 'admin', scale: 'country' }),
+  T('boundaries', 'region-admin', title('region', 'limites administratives', 'administrative borders'), ['Les limites administratives d’une région jusqu’aux communes ou districts : choisissez le lieu à l’ouverture.', 'Administrative borders of a region down to municipalities or districts: pick the place when you open it.'], { basemap: 'admin', scale: 'region' }),
+  T('boundaries', 'city-admin', title('city', 'limites locales', 'local boundaries'), ['La commune ou le district et ses voisins, avec les noms de lieux, sans le détail des rues.', 'The municipality or district and its neighbours, with place names, without street detail.'], { basemap: 'admin', scale: 'city' }),
   T('boundaries', 'world-color', title('world', 'pays à colorier', 'countries to colour'), ['Les 242 pays et territoires en zones modifiables, avec leur code ISO et leur population : une carte thématique en deux clics, ou vos propres chiffres dans la table attributaire.', 'All 242 countries and territories as editable areas, with ISO codes and population: a thematic map in two clicks, or your own figures in the attribute table.'], { basemap: 'none', scale: 'world', data: { set: 'countries' } }),
-  T('boundaries', 'europe-color', title('europe', 'pays à colorier', 'countries to colour'), ['Les pays d’Europe en zones modifiables, avec leur code ISO et leur population, sans fond de carte : prêts pour une carte thématique.', 'The countries of Europe as editable areas, with ISO codes and population, without a basemap: ready for a thematic map.'], { basemap: 'none', scale: 'europe', data: { set: 'countries', filter: 'europe' } }),
-  T('boundaries', 'france-regions-color', ['France — régions à colorier', 'France — regions to colour'], ['Les 13 régions de métropole en zones modifiables, avec leur code INSEE : saisissez vos chiffres dans la table attributaire, puis colorez-les avec la carte thématique.', 'The 13 regions of mainland France as editable areas, with their INSEE code: type your figures in the attribute table, then colour them with a thematic map.'], { basemap: 'none', scale: 'france', data: { set: 'fr-regions', label: true } }),
-  T('boundaries', 'france-departements-color', ['France — départements à colorier', 'France — departments to colour'], ['Les 96 départements de métropole en zones modifiables, avec leur numéro : saisissez vos chiffres dans la table attributaire, puis colorez-les avec la carte thématique.', 'The 96 departments of mainland France as editable areas, with their number: type your figures in the attribute table, then colour them with a thematic map.'], { basemap: 'none', scale: 'france', data: { set: 'fr-departements' } }),
+  T('boundaries', 'continent-color', title('continent', 'pays à colorier', 'countries to colour'), ['Les pays du continent choisi en zones modifiables, avec leur code ISO et leur population, sans fond de carte : prêts pour une carte thématique.', 'The countries of the chosen continent as editable areas, with ISO codes and population, without a basemap: ready for a thematic map.'], { basemap: 'none', scale: 'continent', data: { set: 'countries', filter: 'continent' } }),
+  T('boundaries', 'country-regions-color', title('country', 'régions à colorier', 'regions to colour'), ['Les régions, États ou provinces du pays choisi en zones modifiables, avec leur code : saisissez vos chiffres dans la table attributaire, puis colorez-les avec la carte thématique.', 'The states, provinces or regions of the chosen country as editable areas, with their code: type your figures in the attribute table, then colour them with a thematic map.'], { basemap: 'none', scale: 'country', data: { set: 'regions' } }),
+  T('boundaries', 'france-departements-color', ['France — départements à colorier', 'France — departments to colour'], ['Les 96 départements de métropole en zones modifiables, avec leur numéro : saisissez vos chiffres dans la table attributaire, puis colorez-les avec la carte thématique.', 'The 96 departments of mainland France as editable areas, with their number: type your figures in the attribute table, then colour them with a thematic map.'], { basemap: 'none', scale: 'country', only: 'FR', data: { set: 'fr-departements' } }),
 ];
 
 // ---- Hiking and nature ----
 
 const ALPS = [6.87, 45.92];
 const NATURE = [
-  T('nature', 'region-outdoors', title('region', 'randonnée et nature', 'hiking and nature'), ['Forêts, parcs, sommets et cours d’eau à l’échelle d’un massif ou d’une région.', 'Woods, parks, summits and rivers at the scale of a range or a region.'], { basemap: 'outdoors', scale: 'region', at: ALPS }),
-  T('nature', 'city-outdoors', title('city', 'secteur de randonnée', 'hiking area'), ['Sentiers et chemins mis en évidence, sommets avec leur altitude : pour préparer une sortie.', 'Paths and tracks stand out, summits with their height: to plan an outing.'], { basemap: 'outdoors', scale: 'city', at: ALPS }),
-  T('nature', 'district-outdoors', title('district', 'sentiers en détail', 'trails in detail'), ['Vue rapprochée des sentiers, chemins et points d’eau, pour tracer un parcours précis.', 'A close view of trails, tracks and water, to draw a precise route.'], { basemap: 'outdoors', scale: 'district', at: ALPS }),
-  T('nature', 'city-ign', ['Randonnée sur Plan IGN (France)', 'Hiking on the IGN map (France)'], ['Le Plan IGN avec courbes de niveau et chemins, en France uniquement.', 'The French IGN map with contour lines and paths, for France only.'], { basemap: 'ign-plan', scale: 'city', at: ALPS, zoom: 13.5 }),
-  T('nature', 'district-ign', ['Sentier sur Plan IGN (France)', 'Trail on the IGN map (France)'], ['Le Plan IGN au plus près : courbes de niveau, sentiers et lieux-dits, en France uniquement.', 'The French IGN map close up: contour lines, trails and place names, for France only.'], { basemap: 'ign-plan', scale: 'district', at: ALPS, zoom: 15.5 }),
+  T('nature', 'region-outdoors', title('region', 'randonnée et nature', 'hiking and nature'), ['Forêts, parcs, sommets et cours d’eau à l’échelle d’un massif ou d’une région.', 'Woods, parks, summits and rivers at the scale of a range or a region.'], { basemap: 'outdoors', scale: 'region' }),
+  T('nature', 'city-outdoors', title('city', 'secteur de randonnée', 'hiking area'), ['Sentiers et chemins mis en évidence, sommets avec leur altitude : pour préparer une sortie.', 'Paths and tracks stand out, summits with their height: to plan an outing.'], { basemap: 'outdoors', scale: 'city' }),
+  T('nature', 'district-outdoors', title('district', 'sentiers en détail', 'trails in detail'), ['Vue rapprochée des sentiers, chemins et points d’eau, pour tracer un parcours précis.', 'A close view of trails, tracks and water, to draw a precise route.'], { basemap: 'outdoors', scale: 'district' }),
+  T('nature', 'city-ign', ['France — randonnée sur Plan IGN', 'France — hiking on the IGN map'], ['Le Plan IGN avec courbes de niveau et chemins, en France uniquement.', 'The French IGN map with contour lines and paths, for France only.'], { basemap: 'ign-plan', scale: 'city', only: 'FR', at: ALPS, zoom: 13.5 }),
+  T('nature', 'district-ign', ['France — sentier sur Plan IGN', 'France — trail on the IGN map'], ['Le Plan IGN au plus près : courbes de niveau, sentiers et lieux-dits, en France uniquement.', 'The French IGN map close up: contour lines, trails and place names, for France only.'], { basemap: 'ign-plan', scale: 'district', only: 'FR', at: ALPS, zoom: 15.5 }),
 ];
 
 // ---- Shops and business ----
@@ -82,13 +84,15 @@ const MOBILITY = [
 
 // ---- Aerial imagery ----
 
+const S2 = ['Images satellite Sentinel-2 sans nuages (EOX), partout dans le monde', 'Cloud-free Sentinel-2 satellite imagery (EOX), anywhere in the world'];
 const AERIAL = [
   T('aerial', 'world-aerial', title('world', 'vue satellite', 'satellite view'), ['La Terre vue par satellite avec le relief (NASA Blue Marble).', 'The Earth from space with relief (NASA Blue Marble).'], { basemap: 'blue-marble', scale: 'world' }),
-  T('aerial', 'europe-aerial', title('europe', 'vue satellite', 'satellite view'), ['L’Europe vue par satellite avec le relief (NASA Blue Marble).', 'Europe from space with relief (NASA Blue Marble).'], { basemap: 'blue-marble', scale: 'europe' }),
-  T('aerial', 'france-aerial', title('france', 'photo aérienne', 'aerial photo'), ['Photographie aérienne de l’IGN sur toute la France.', 'IGN aerial photography of the whole of France.'], { basemap: 'ign-ortho', scale: 'france' }),
-  T('aerial', 'region-aerial', title('region', 'photo aérienne (France)', 'aerial photo (France)'), ['Photographie aérienne de l’IGN à l’échelle d’une région, en France uniquement.', 'IGN aerial photography at regional scale, for France only.'], { basemap: 'ign-ortho', scale: 'region', zoom: 9 }),
-  T('aerial', 'city-aerial', title('city', 'photo aérienne (France)', 'aerial photo (France)'), ['Photographie aérienne de l’IGN à l’échelle d’une ville, en France uniquement.', 'IGN aerial photography at city scale, for France only.'], { basemap: 'ign-ortho', scale: 'city' }),
-  T('aerial', 'district-aerial', title('district', 'photo aérienne (France)', 'aerial photo (France)'), ['Photographie aérienne de l’IGN au plus près : toits, jardins, parcelles. En France uniquement.', 'IGN aerial photography close up: roofs, gardens, plots. For France only.'], { basemap: 'ign-ortho', scale: 'district', zoom: 17 }),
+  T('aerial', 'continent-aerial', title('continent', 'vue satellite', 'satellite view'), ['Le continent choisi vu par satellite avec le relief (NASA Blue Marble).', 'The chosen continent from space with relief (NASA Blue Marble).'], { basemap: 'blue-marble', scale: 'continent' }),
+  T('aerial', 'country-aerial', title('country', 'vue satellite', 'satellite view'), [`${S2[0]} : le pays choisi en entier.`, `${S2[1]}: the whole chosen country.`], { basemap: 's2cloudless', scale: 'country' }),
+  T('aerial', 'region-aerial', title('region', 'vue satellite', 'satellite view'), [`${S2[0]}, à l’échelle d’une région : champs, forêts, reliefs, villes.`, `${S2[1]}, at regional scale: fields, forests, relief, towns.`], { basemap: 's2cloudless', scale: 'region', zoom: 9 }),
+  T('aerial', 'city-aerial', title('city', 'vue satellite', 'satellite view'), [`${S2[0]}, à l’échelle d’une ville (10 m par pixel).`, `${S2[1]}, at city scale (10 m per pixel).`], { basemap: 's2cloudless', scale: 'city', zoom: 12 }),
+  T('aerial', 'city-aerial-ign', ['France — photo aérienne IGN', 'France — IGN aerial photo'], ['Photographie aérienne de l’IGN à l’échelle d’une ville, très détaillée, en France uniquement.', 'Very detailed IGN aerial photography at city scale, for France only.'], { basemap: 'ign-ortho', scale: 'city', only: 'FR' }),
+  T('aerial', 'district-aerial-ign', ['France — photo aérienne IGN en détail', 'France — IGN aerial photo close up'], ['Photographie aérienne de l’IGN au plus près : toits, jardins, parcelles. En France uniquement.', 'IGN aerial photography close up: roofs, gardens, plots. For France only.'], { basemap: 'ign-ortho', scale: 'district', only: 'FR', zoom: 17 }),
 ];
 
 export default [...GENERAL, ...BOUNDARIES, ...NATURE, ...COMMERCE, ...MOBILITY, ...AERIAL];

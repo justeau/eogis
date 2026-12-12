@@ -17,7 +17,7 @@ const SHOTS = {
   doc: 'doc/report-project',
   sheet: 'sheet/budget-family',
   slides: 'slides/annual-results',
-  map: 'map/city-outdoors',
+  map: 'map/continent-admin',
 };
 
 const TEXT = {
@@ -27,7 +27,7 @@ const TEXT = {
     sheet: ['Tableur', 'Formules, graphiques · .ods · .xlsx · .csv'],
     slides: ['Présentation', 'Graphiques, icônes, cartes · .odp · .pptx'],
     map: ['Carte', 'Lieux, parcours, zones · GeoJSON · KML · GPX'],
-    templates: ['317 modèles gratuits', 'CV, budgets, présentations, cartes…'],
+    templates: ['Plus de 300 modèles gratuits', 'CV, budgets, présentations, cartes…'],
     free: 'Gratuit · Sans compte · Sans pistage',
   },
   en: {
@@ -36,7 +36,7 @@ const TEXT = {
     sheet: ['Spreadsheet', 'Formulas, charts · .ods · .xlsx · .csv'],
     slides: ['Slides', 'Charts, icons, maps · .odp · .pptx'],
     map: ['Maps', 'Points, routes, areas · GeoJSON · KML · GPX'],
-    templates: ['317 free templates', 'CVs, budgets, slides, maps…'],
+    templates: ['300+ free templates', 'CVs, budgets, slides, maps…'],
     free: 'Free · No account · No tracking',
   },
 };
@@ -49,6 +49,8 @@ async function screenshots(lang) {
     localStorage.setItem('eogis.lang', l);
     localStorage.setItem('eogis.theme', 'light');
     localStorage.setItem('eogis.share-invite', 'done');
+    // Map templates open on a continent other than the machine's own, to show the app is worldwide.
+    localStorage.setItem('eogis.map-place', JSON.stringify({ continent: 'africa', country: null }));
   }, lang);
   const page = await context.newPage();
   const shots = {};

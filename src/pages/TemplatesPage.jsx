@@ -10,7 +10,8 @@ import { useFileActions } from '../shell/useFileActions';
 import { useShare } from '../shell/useShare';
 import { CATEGORIES, TEMPLATE_LANGS, buildFile, fileName, loadCatalog, templateLang } from '../templates/index';
 import { PREVIEW_RATIO, TemplatePreview } from '../templates/Preview';
-import { isLocal } from '../templates/build/map';
+import { isLocal, needsContinent, needsCountry } from '../templates/build/map';
+import { CONTINENTS, countryList, guessCountry, loadPlaces, savePlace, savedPlace } from '../templates/where';
 
 const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -22,6 +23,21 @@ export default function TemplatesPage() {
   const [query, setQuery] = useState('');
   const [lang, setLang] = useState(() => (TEMPLATE_LANGS.includes(params.get('lang')) ? params.get('lang') : templateLang(language)));
   const [selected, setSelected] = useState(null);
+  // Map templates: the continent and country they open on (by default, the visitor's).
+  const [places, setPlaces] = useState(null);
+  const [where, setWhereState] = useState(() => savedPlace() || { continent: null, country: null });
+  const setWhere = (next) => {
+    setWhereState(next);
+    savePlace(next);
+  };
+  useEffect(() => {
+    loadPlaces().then((data) => {
+      setPlaces(data);
+      if (savedPlace()) return;
+      const iso = guessCountry(data);
+      if (iso) setWhereState({ continent: data.countries[iso].continent, country: iso });
+    });
+  }, []);
   const module = MODULES[params.get('module')] ? params.get('module') : 'all';
   const cat = params.get('cat') || 'all';
 
@@ -54,9 +70,18 @@ export default function TemplatesPage() {
       return words.every((w) => hay.includes(w));
     });
   }, [all, query, t]);
-  const inModule = module === 'all' ? searched : searched.filter((x) => x.module === module);
+  // France-only templates (IGN data) and "regions to colour" follow the chosen country.
+  const fits = (x) => {
+    if (x.module !== 'map') return true;
+    const spec = x.map;
+    if (spec.only) return where.country ? where.country === spec.only : !where.continent || places?.countries[spec.only]?.continent === where.continent;
+    if (spec.data?.set === 'regions' && where.country && places) return (places.countries[where.country]?.regions || 0) >= 2;
+    return true;
+  };
+  const placed = searched.filter(fits);
+  const inModule = module === 'all' ? placed : placed.filter((x) => x.module === module);
   const shown = cat === 'all' ? inModule : inModule.filter((x) => x.cat === cat);
-  const count = (m) => (m === 'all' ? searched.length : searched.filter((x) => x.module === m).length);
+  const count = (m) => (m === 'all' ? placed.length : placed.filter((x) => x.module === m).length);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -111,6 +136,8 @@ export default function TemplatesPage() {
           </div>
         )}
 
+        {module === 'map' && places && <WhereBar places={places} where={where} setWhere={setWhere} />}
+
         {!all ? (
           // Keep the footer below the fold while the catalog loads: no layout shift when the grid arrives.
           <p className="flex min-h-dvh items-start gap-2 muted">
@@ -122,20 +149,20 @@ export default function TemplatesPage() {
           <ul className="grid grid-cols-2 gap-4 pb-10 sm:grid-cols-3 lg:grid-cols-4">
             {shown.map((x) => (
               <li key={x.id}>
-                <Card tpl={x} lang={lang} onOpen={() => setSelected(x)} />
+                <Card tpl={x} lang={lang} continent={where.continent} onOpen={() => setSelected(x)} />
               </li>
             ))}
           </ul>
         )}
       </main>
       <Footer />
-      <PreviewDialog tpl={selected} lang={lang} setLang={setLang} onClose={() => setSelected(null)} />
+      <PreviewDialog tpl={selected} lang={lang} setLang={setLang} places={places} where={where} onClose={() => setSelected(null)} />
     </div>
   );
 }
 
 /** A template card; the preview is drawn once the card scrolls into view. */
-function Card({ tpl, lang, onOpen }) {
+function Card({ tpl, lang, continent, onOpen }) {
   const { t } = useT();
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -151,7 +178,7 @@ function Card({ tpl, lang, onOpen }) {
     <button ref={ref} type="button" onClick={onOpen} className="surface group flex w-full flex-col overflow-hidden text-left transition hover:-translate-y-0.5 hover:shadow-md" data-template={tpl.id}>
       <div className={`flex aspect-[4/3] w-full justify-center overflow-hidden bg-neutral-100 px-3 dark:bg-neutral-800 ${tpl.module === 'doc' ? 'items-start pt-3' : 'items-center'}`}>
         <div className={`w-full shrink-0 shadow-sm ${tpl.module === 'doc' ? 'max-w-[72%]' : ''}`}>
-          {visible ? <TemplatePreview tpl={tpl} lang={lang} /> : <div className="w-full bg-white dark:bg-neutral-700" style={{ aspectRatio: `1 / ${PREVIEW_RATIO[tpl.module]}` }} />}
+          {visible ? <TemplatePreview tpl={tpl} lang={lang} continent={continent} /> : <div className="w-full bg-white dark:bg-neutral-700" style={{ aspectRatio: `1 / ${PREVIEW_RATIO[tpl.module]}` }} />}
         </div>
       </div>
       <span className="flex items-start gap-2 p-3">
@@ -165,24 +192,33 @@ function Card({ tpl, lang, onOpen }) {
   );
 }
 
-function PreviewDialog({ tpl, lang, setLang, onClose }) {
+function PreviewDialog({ tpl, lang, setLang, places, where, onClose }) {
   const { t } = useT();
   const { show, reportError } = useFileActions();
   const { shareTemplate } = useShare();
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const [place, setPlace] = useState(null);
+  // This template's own continent and country, starting from the gallery's.
+  const [here, setHere] = useState(where);
   useEffect(() => {
     const dlg = ref.current;
     if (tpl && !dlg.open) dlg.showModal();
     else if (!tpl && dlg.open) dlg.close();
     setPlace(null);
+    setHere(where);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tpl]);
+  const spec = tpl?.module === 'map' ? tpl.map : null;
+  const askContinent = spec && needsContinent(spec);
+  const askCountry = spec && needsCountry(spec);
+  const continent = here.continent || (here.country && places?.countries[here.country]?.continent) || 'europe';
+  const missing = askCountry && !here.country && !place;
 
   const use = async () => {
     setBusy(true);
     try {
-      const content = await buildFile(tpl, lang, place ? { center: [place.lon, place.lat] } : {});
+      const content = await buildFile(tpl, lang, { center: place ? [place.lon, place.lat] : undefined, where: { continent, country: here.country } });
       const now = Date.now();
       onClose();
       await show({ id: newId(), module: tpl.module, name: fileName(tpl.title[lang], tpl.module), content, ref: null, dirty: true, createdAt: now, updatedAt: now, savedAt: null, autoName: false });
@@ -208,7 +244,7 @@ function PreviewDialog({ tpl, lang, setLang, onClose }) {
         <div className="flex max-h-[90vh] flex-col md:flex-row">
           <div className="flex flex-1 items-start justify-center overflow-auto bg-neutral-100 p-4 dark:bg-neutral-800">
             <div className={`w-full shadow ${tpl.module === 'doc' ? 'max-w-md' : ''}`}>
-              <TemplatePreview tpl={tpl} lang={lang} />
+              <TemplatePreview tpl={tpl} lang={lang} continent={continent} />
             </div>
           </div>
           <div className="flex w-full flex-col gap-3 p-5 md:w-80">
@@ -226,7 +262,7 @@ function PreviewDialog({ tpl, lang, setLang, onClose }) {
             <p className="text-sm">{tpl.desc[lang]}</p>
             <label className="flex items-center gap-2 text-sm">
               {t('tpl.language')}
-              <select value={lang} onChange={(e) => setLang(e.target.value)} className="input py-1.5">
+              <select data-field="tpl-lang" value={lang} onChange={(e) => setLang(e.target.value)} className="input py-1.5">
                 {TEMPLATE_LANGS.map((l) => (
                   <option key={l} value={l}>
                     {t(`tpl.lang.${l}`)}
@@ -237,13 +273,17 @@ function PreviewDialog({ tpl, lang, setLang, onClose }) {
             {tpl.module === 'map' ? (
               <>
                 <p className="text-xs muted">{t(tpl.map.data ? 'tpl.map-areas-hint' : 'tpl.map-hint')}</p>
+                {places && (askContinent || askCountry) && (
+                  <WhereFields places={places} where={here} setWhere={setHere} continentOnly={askContinent && !askCountry} needRegions={spec.data?.set === 'regions'} compact />
+                )}
                 {isLocal(tpl.map) && <PlacePicker place={place} setPlace={setPlace} />}
+                {missing && <p className="text-xs text-amber-700 dark:text-amber-400">{t('tpl.where-needed')}</p>}
               </>
             ) : (
               <p className="text-xs muted">{t('tpl.placeholders')}</p>
             )}
             <div className="mt-auto flex gap-2 pt-2">
-              <button type="button" className="btn-primary flex-1 justify-center" onClick={use} disabled={busy} autoFocus>
+              <button type="button" className="btn-primary flex-1 justify-center" onClick={use} disabled={busy || missing} autoFocus>
                 {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
                 {t('tpl.use')}
               </button>
@@ -255,6 +295,71 @@ function PreviewDialog({ tpl, lang, setLang, onClose }) {
         </div>
       )}
     </dialog>
+  );
+}
+
+/** "Where?" above the map templates: a continent, then a country. */
+function WhereBar({ places, where, setWhere }) {
+  const { t } = useT();
+  return (
+    <section aria-label={t('tpl.where')} className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
+      <span className="text-sm font-medium">{t('tpl.where')}</span>
+      <WhereFields places={places} where={where} setWhere={setWhere} />
+      <span className="text-xs muted">{t('tpl.where-hint')}</span>
+    </section>
+  );
+}
+
+/** Continent and country selects; choosing a country sets its continent. */
+function WhereFields({ places, where, setWhere, continentOnly = false, needRegions = false, compact = false }) {
+  const { t, language } = useT();
+  const lang = language === 'fr' ? 'fr' : 'en';
+  const countries = useMemo(() => countryList(places, lang, where.continent).filter((c) => !needRegions || c.regions >= 2), [places, lang, where.continent, needRegions]);
+  const box = compact ? 'flex flex-col gap-2' : 'flex flex-wrap items-center gap-3';
+  return (
+    <div className={box}>
+      <label className="flex items-center gap-2 text-sm">
+        {t('tpl.continent')}
+        <select
+          data-field="continent"
+          value={where.continent || (continentOnly ? 'europe' : '')}
+          onChange={(e) => {
+            const continent = e.target.value || null;
+            const keep = where.country && (!continent || places.countries[where.country]?.continent === continent);
+            setWhere({ continent, country: keep ? where.country : null });
+          }}
+          className="input min-w-0 flex-1 py-1.5"
+        >
+          {!continentOnly && <option value="">{t('tpl.all-continents')}</option>}
+          {CONTINENTS.map((c) => (
+            <option key={c} value={c}>
+              {t(`tpl.continent.${c}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!continentOnly && (
+        <label className="flex items-center gap-2 text-sm">
+          {t('tpl.country')}
+          <select
+            data-field="country"
+            value={where.country || ''}
+            onChange={(e) => {
+              const country = e.target.value || null;
+              setWhere({ continent: country ? places.countries[country].continent : where.continent, country });
+            }}
+            className="input min-w-0 flex-1 py-1.5"
+          >
+            <option value="">{t('tpl.all-countries')}</option>
+            {countries.map((c) => (
+              <option key={c.iso} value={c.iso}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
   );
 }
 

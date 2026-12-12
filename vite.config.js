@@ -13,7 +13,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, STORAGE_KEY } from './src/i18n/languages';
  * Every external origin must be listed here AND on /privacy (src/pages/StaticPages.jsx).
  * Map sources: free, without account or key,, no Esri / CARTO.
  */
-const MAP_IMG = 'https://tiles.openfreemap.org https://tile.openstreetmap.org https://data.geopf.fr https://gibs.earthdata.nasa.gov';
+const MAP_IMG = 'https://tiles.openfreemap.org https://tile.openstreetmap.org https://data.geopf.fr https://tiles.maps.eox.at https://gibs.earthdata.nasa.gov';
 const MAP_CONNECT = `${MAP_IMG} https://nominatim.openstreetmap.org`;
 // Photos tab of the media panel (Wikimedia Commons), only when the user searches.
 const PHOTO_IMG = 'https://thumb.wikimedia.org https://upload.wikimedia.org';
@@ -75,7 +75,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         // Self-removing service workers (deploy/DEPLOYMENT.md).
         // Document fonts (≈ 2 MB in all) are cached when first used, not installed up front.
-        globIgnores: ['service-worker.js', 'eogis/service-worker.js', 'share.json', 'share/**', 'assets/*.woff2', 'assets/*.woff', 'assets/media-*/**'],
+        globIgnores: ['service-worker.js', 'eogis/service-worker.js', 'share.json', 'share/**', 'boundaries/**', 'assets/*.woff2', 'assets/*.woff', 'assets/media-*/**'],
         navigateFallback: '/index.html',
         runtimeCaching: [
           {
