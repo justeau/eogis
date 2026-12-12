@@ -19,7 +19,7 @@ function lineAt(pos, p) {
 }
 
 /** Charts, images and maps placed on the sheet: drag to move, corner to resize, double-click to edit a chart or a map. */
-export default function ChartLayer({ sheet, version, lefts, tops, originRow, originCol, selected }) {
+export default function ChartLayer({ sheet, version, lefts, tops, originRow, originCol, selected, zoom = 1 }) {
   const { t } = useT();
   const ox = lefts[originCol];
   const oy = tops[originRow];
@@ -39,8 +39,8 @@ export default function ChartLayer({ sheet, version, lefts, tops, originRow, ori
     let moved = false;
     const move = (ev) => {
       moved = true;
-      const dx = ev.clientX - x0;
-      const dy = ev.clientY - y0;
+      const dx = (ev.clientX - x0) / zoom;
+      const dy = (ev.clientY - y0) / zoom;
       if (kind === 'move') {
         const x = Math.max(0, ax + dx);
         const y = Math.max(0, ay + dy);

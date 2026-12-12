@@ -245,7 +245,7 @@ export function StylePanel() {
 export function PanelFrame({ title, onClose, children }) {
   const { t } = useT();
   return (
-    <aside className="no-print flex w-72 shrink-0 flex-col border-s border-neutral-200 dark:border-neutral-800" aria-label={title}>
+    <aside className="no-print flex w-72 shrink-0 flex-col border-s border-neutral-200 dark:border-neutral-800 max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:h-[55%] max-md:w-auto max-md:rounded-t-2xl max-md:border-s-0 max-md:border-t max-md:bg-white max-md:shadow-[0_-6px_20px_rgb(0_0_0/0.15)] max-md:dark:bg-neutral-950" aria-label={title}>
       <div className="flex h-10 items-center border-b border-neutral-200 px-3 dark:border-neutral-800">
         <h2 className="text-sm font-semibold">{title}</h2>
         <button type="button" className="icon-btn ms-auto h-7 w-7" aria-label={t('map.panel.close')} title={t('map.panel.close')} onClick={onClose}>

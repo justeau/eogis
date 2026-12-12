@@ -56,3 +56,31 @@ test('text: a reading column without page sheets', async ({ page, context }) => 
   const h1 = page.locator('.ProseMirror h1').first();
   expect(await h1.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(20);
 });
+
+test('the toolbar sits at the bottom, its menus open upwards', async ({ page, context }) => {
+  await openTemplate(page, context, 'doc/report-project');
+  const bar = await page.locator('.toolbar-frame').boundingBox();
+  expect(bar.y + bar.height).toBeGreaterThan(860 - 2);
+  await page.getByRole('button', { name: "Plus d'outils" }).click();
+  await page.getByRole('button', { name: 'Alignement' }).click();
+  const menu = await page.getByRole('menu').boundingBox();
+  const button = await page.getByRole('button', { name: 'Alignement' }).boundingBox();
+  expect(menu.y + menu.height).toBeLessThanOrEqual(button.y);
+});
+
+test('map: the bar floats over the map', async ({ page, context }) => {
+  await openTemplate(page, context, 'map/world-color');
+  const map = await page.locator('.ol-viewport').boundingBox();
+  const bar = await page.locator('.toolbar-floating').boundingBox();
+  expect(bar.y).toBeGreaterThan(map.y);
+  expect(bar.y + bar.height).toBeLessThan(map.y + map.height);
+});
+
+test('spreadsheet: larger cells, a tap selects the cell under the finger', async ({ page, context }) => {
+  await openTemplate(page, context, 'sheet/budget-family');
+  const cell = page.locator('[data-cell][data-r="8"][data-c="0"]').first();
+  const box = await cell.boundingBox();
+  expect(box.height).toBeGreaterThan(26);
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  await expect(page.getByRole('textbox', { name: 'Adresse de la cellule' })).toHaveValue('A9');
+});

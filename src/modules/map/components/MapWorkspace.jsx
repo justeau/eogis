@@ -19,6 +19,7 @@ import { Legend, formatValue } from './Legend';
 import { ChoiceDialog } from '../../../ui/ChoiceDialog';
 import { mediaDrop } from '../../media/drop';
 import { dropIconOnMap } from '../mapIcons';
+import { useIsPhone } from '../../../ui/useIsPhone';
 
 const MAX_GEOCODE = 200;
 
@@ -141,11 +142,14 @@ export function MapWorkspace({ dark, ask, onExport }) {
   };
 
   const onTextPoint = useCallback((geometry) => setTextAt(geometry), []);
+  // On phones the map takes the whole space: its bar floats over it, its panels rise from the bottom.
+  const phone = useIsPhone();
+  const toolbar = <MapToolbar onImport={() => fileInput.current?.click()} onExport={onExport} onFit={() => fit()} floating={phone} />;
 
   return (
     <div className="flex h-full flex-col">
-      <MapToolbar onImport={() => fileInput.current?.click()} onExport={onExport} onFit={() => fit()} />
-      <div className="flex min-h-0 flex-1">
+      {!phone && toolbar}
+      <div className="flex min-h-0 flex-1 max-md:relative">
         <div
           className="relative min-w-0 flex-1"
           onDragOver={(e) => mediaDrop.accepts(e) && e.preventDefault()}
@@ -158,6 +162,7 @@ export function MapWorkspace({ dark, ask, onExport }) {
           }}
         >
           <MapView dark={dark} onTextPoint={onTextPoint} />
+          {phone && toolbar}
           <Legend legend={legend} />
           {progress && (
             <div className="surface absolute start-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-3 px-4 py-2 text-sm shadow-lg" role="status">

@@ -11,9 +11,12 @@ import { ContextMenu } from './ContextMenu';
 import { useGridKeyboard } from './useGridKeyboard';
 import { useHeaderMenus } from './useHeaderMenus';
 import { PT } from './cellView';
+import { useIsPhone } from '../../../ui/useIsPhone';
 
 const ChartLayer = lazy(() => import('./ChartLayer'));
 const HEAD_H = 24;
+/** On phones the grid is enlarged (CSS zoom), for fingers and small screens. Pointer math divides by it. */
+const PHONE_ZOOM = 1.3;
 
 /** Indices [from, to) of the lines intersecting [p, p + size) (p relative to pos[origin]). */
 function visible(pos, origin, end, p, size) {
@@ -51,6 +54,7 @@ export function Grid() {
   const bodyRef = useRef(null);
   const [scroll, setScroll] = useState({ x: 0, y: 0, w: 800, h: 600 });
   const [menu, setMenu] = useState(null);
+  const z = useIsPhone() ? PHONE_ZOOM : 1;
 
   const nRows = store.viewRowCount();
   const nCols = store.colCountShown();
@@ -165,9 +169,9 @@ export function Grid() {
       if (e.clientX > rect.right) el.scrollLeft += 20;
       else if (e.clientX < rect.left && d.kind !== 'row') el.scrollLeft -= 20;
       const root = rootRef.current.getBoundingClientRect();
-      const x = Math.min(Math.max(e.clientX, root.left + rowHeadW + 1), rect.right - 1);
-      const y = Math.min(Math.max(e.clientY, root.top + HEAD_H + 1), rect.bottom - 1);
-      const hit = cellFromPoint(d.kind === 'row' ? root.left + rowHeadW + 2 : x, d.kind === 'col' ? root.top + HEAD_H + 2 : y);
+      const x = Math.min(Math.max(e.clientX, root.left + (rowHeadW + 1) * z), rect.right - 1);
+      const y = Math.min(Math.max(e.clientY, root.top + (HEAD_H + 1) * z), rect.bottom - 1);
+      const hit = cellFromPoint(d.kind === 'row' ? root.left + (rowHeadW + 2) * z : x, d.kind === 'col' ? root.top + (HEAD_H + 2) * z : y);
       if (!hit) return;
       const st = useSheetStore.getState();
       if (d.kind === 'cells') st.select(hit.r, hit.c, true);
@@ -183,7 +187,7 @@ export function Grid() {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
     };
-  }, [nRows, nCols, rowHeadW]);
+  }, [nRows, nCols, rowHeadW, z]);
 
   const onDoubleClick = (e) => {
     const target = e.target.closest('[data-cell]');
@@ -205,7 +209,7 @@ export function Grid() {
     let moved = false;
     const move = (ev) => {
       moved = true;
-      const size = s0 + (kind === 'col' ? ev.clientX : ev.clientY) - p0;
+      const size = s0 + ((kind === 'col' ? ev.clientX : ev.clientY) - p0) / z;
       if (kind === 'col') st.setColWidth(i, size, true);
       else st.setRowHeight(dr, size, true);
     };
@@ -237,7 +241,7 @@ export function Grid() {
       onContextMenu={(e) => {
         e.preventDefault();
         if (!inSel('col', c) || sel_.r2 - sel_.r1 + 1 < nRows) useSheetStore.getState().selectBlock(0, c, nRows - 1, c);
-        setMenu({ x: e.clientX, y: e.clientY, items: headerMenus.column(c) });
+        setMenu({ x: e.clientX / z, y: e.clientY / z, items: headerMenus.column(c) });
       }}
     >
       {colName(c)}
@@ -255,7 +259,7 @@ export function Grid() {
         onContextMenu={(e) => {
           e.preventDefault();
           if (!inSel('row', r) || sel_.c2 - sel_.c1 + 1 < nCols) useSheetStore.getState().selectBlock(r, 0, r, nCols - 1);
-          setMenu({ x: e.clientX, y: e.clientY, items: headerMenus.row(r) });
+          setMenu({ x: e.clientX / z, y: e.clientY / z, items: headerMenus.row(r) });
         }}
       >
         {dr >= 0 ? dr + 1 : ''}
@@ -288,6 +292,7 @@ export function Grid() {
       style={{
         gridTemplateColumns: `${rowHeadW}px ${frozenColW}px minmax(0, 1fr)`,
         gridTemplateRows: `${HEAD_H}px ${frozenRowH}px minmax(0, 1fr)`,
+        ...(z !== 1 && { zoom: z }),
       }}
     >
       {/* Row 1: headers */}
@@ -334,8 +339,8 @@ export function Grid() {
           e.preventDefault();
           // Drop point → anchor cell and offset (body coordinates start after the frozen panes).
           const box = bodyRef.current.getBoundingClientRect();
-          const x = e.clientX - box.left + bodyRef.current.scrollLeft + lefts[fc];
-          const y = e.clientY - box.top + bodyRef.current.scrollTop + tops[fr];
+          const x = (e.clientX - box.left) / z + bodyRef.current.scrollLeft + lefts[fc];
+          const y = (e.clientY - box.top) / z + bodyRef.current.scrollTop + tops[fr];
           const c = Math.max(0, lefts.findIndex((v, i) => lefts[i + 1] > x));
           const r = Math.max(0, tops.findIndex((v, i) => tops[i + 1] > y));
           useSheetStore.getState().insertImage(m, { r, c, dx: Math.round(x - lefts[c]), dy: Math.round(y - tops[r]) });
@@ -345,7 +350,7 @@ export function Grid() {
           {layer(bodyRows, bodyCols, fr, fc, { r1: fr, r2: all.r2, c1: fc, c2: all.c2 })}
           {!view && sheet.charts.length > 0 && (
             <Suspense fallback={null}>
-              <ChartLayer sheet={sheet} version={version} lefts={lefts} tops={tops} originRow={fr} originCol={fc} selected={chartSel} />
+              <ChartLayer sheet={sheet} version={version} lefts={lefts} tops={tops} originRow={fr} originCol={fc} selected={chartSel} zoom={z} />
             </Suspense>
           )}
         </div>
