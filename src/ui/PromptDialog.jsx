@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /** Small modal asking for one text value. */
 export function PromptDialog({ open, title, label, hint, initialValue = '', allowEmpty = false, selectBaseName = false, confirmLabel, cancelLabel, onConfirm, onCancel }) {
   const [value, setValue] = useState(initialValue);
   const ref = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dlg = ref.current;
@@ -27,6 +28,7 @@ export function PromptDialog({ open, title, label, hint, initialValue = '', allo
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         onCancel();
@@ -41,7 +43,9 @@ export function PromptDialog({ open, title, label, hint, initialValue = '', allo
           if (allowEmpty || value.trim()) onConfirm(value.trim());
         }}
       >
-        <h2 className="mb-4 text-base font-semibold">{title}</h2>
+        <h2 id={titleId} className="mb-4 text-base font-semibold">
+          {title}
+        </h2>
         <label className="block text-sm">
           <span className="muted">{label}</span>
           <input

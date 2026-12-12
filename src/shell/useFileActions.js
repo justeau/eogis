@@ -5,12 +5,14 @@ import { useDocumentStore } from '../core/documentStore';
 import { MODULES } from '../core/modules';
 import * as files from '../storage/files';
 import { toast } from '../ui/toastStore';
+import { useShare } from './useShare';
 
 
 /** File actions shared by the home page, the File menu and the drop zone. */
 export function useFileActions() {
   const { t } = useT();
   const navigate = useNavigate();
+  const { invite } = useShare();
 
   const reportError = useCallback(
     (e) => {
@@ -97,11 +99,12 @@ export function useFileActions() {
         const { lastSavedTo, doc } = useDocumentStore.getState();
         if (lastSavedTo === 'download') toast(t('toast.saved-download', { name: doc.name }), { tone: 'ok', duration: 7000 });
         else toast(t('toast.saved-disk', { name: doc.name }), { tone: 'ok', duration: 2500 });
+        invite();
       } catch (e) {
         reportError(e);
       }
     },
-    [t, reportError]
+    [t, reportError, invite]
   );
 
   /** Open the template gallery (`module` preselects a tab). */

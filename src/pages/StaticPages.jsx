@@ -55,6 +55,8 @@ export function PrivacyPage() {
           ))}
         </ul>
       )}
+      <h2>{t('privacy.share.title')}</h2>
+      <p>{t('privacy.share.text')}</p>
       <h2>{t('privacy.prefs.title')}</h2>
       <p>{t('privacy.prefs.text')}</p>
       <h2>{t('privacy.server.title')}</h2>

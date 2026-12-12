@@ -1,13 +1,15 @@
 import { Link } from 'react-router';
-import { Moon, Sun } from 'lucide-react';
+import { Heart, Moon, Sun } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import { LANGUAGES } from '../i18n/languages';
 import { useTheme } from '../theme/useTheme';
+import { useShare } from './useShare';
 
 /** Top bar. `children` is rendered between the logo and the global controls (used by editors). */
 export function Header({ children }) {
   const { t, language, setLanguage } = useT();
   const { isDark, toggleTheme } = useTheme();
+  const { shareSite } = useShare();
 
   return (
     <header className="no-print flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 px-3 dark:border-neutral-800 sm:px-4">
@@ -16,6 +18,13 @@ export function Header({ children }) {
         <span className="hidden sm:inline">EoGIS</span>
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
+      {!children && (
+        <button type="button" className="btn-ghost shrink-0 px-2.5 py-1.5 text-sm" onClick={shareSite} title={t('share.title')}>
+          <Heart size={16} className="text-brand-dark dark:text-brand" aria-hidden />
+          <span className="hidden sm:inline">{t('share.button')}</span>
+          <span className="sr-only sm:hidden">{t('share.title')}</span>
+        </button>
+      )}
       <label className="sr-only" htmlFor="lang">
         {t('header.language')}
       </label>

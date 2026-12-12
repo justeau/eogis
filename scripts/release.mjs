@@ -29,6 +29,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(APP, { recursive: true });
 cpSync(join(ROOT, 'deploy/server/app.js'), join(APP, 'app.js'));
 cpSync(join(ROOT, 'deploy/server/server.js'), join(APP, 'server.js'));
+cpSync(join(ROOT, 'deploy/server/share.js'), join(APP, 'share.js'));
 cpSync(DIST, join(APP, 'site'), { recursive: true });
 writeFileSync(
   join(APP, 'package.json'),

@@ -5,10 +5,12 @@ import { EXPORT_MIME, useExportStore } from '../core/exporters';
 import { baseName } from '../core/fileTypes';
 import { exportFile } from '../storage/files';
 import { toast } from '../ui/toastStore';
+import { useShare } from './useShare';
 
 /** File › Export…: the formats of the open editor; the document itself is not changed. */
 export function ExportDialog({ open, onClose }) {
   const { t } = useT();
+  const { invite } = useShare();
   const exporters = useExportStore((s) => s.exporters);
   const ref = useRef(null);
   const [busy, setBusy] = useState(null);
@@ -34,6 +36,7 @@ export function ExportDialog({ open, onClose }) {
       if (result) {
         onClose();
         toast(t(result.provider === 'download' ? 'export.done-download' : 'export.done', { name: result.name || name }), { tone: 'ok', duration: 5000 });
+        invite();
       }
     } catch (e) {
       console.error(e);

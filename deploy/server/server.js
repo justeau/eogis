@@ -12,6 +12,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const zlib = require('node:zlib');
+const crypto = require('node:crypto');
+const { cardFor, withCard } = require('./share');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -74,10 +76,12 @@ function createHandler(root) {
     }
   }
 
-  function send(req, res, file, st, urlPath, status = 200) {
+  /** Sends a file, or `raw` (a page built in memory) with the headers of `file`. */
+  function send(req, res, file, st, urlPath, status = 200, raw = null) {
     const ext = path.extname(file).toLowerCase();
     const headers = { ...SECURITY, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cacheControl(urlPath) };
-    const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+    const size = raw ? raw.length : st.size;
+    const etag = raw ? `W/"${crypto.createHash('sha1').update(raw).digest('base64url').slice(0, 16)}"` : `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
     headers.ETag = etag;
     headers['Last-Modified'] = st.mtime.toUTCString();
     if (COMPRESSIBLE.has(ext)) headers.Vary = 'Accept-Encoding';
@@ -87,27 +91,46 @@ function createHandler(root) {
     }
     let body = null;
     const accept = String(req.headers['accept-encoding'] || '');
-    const encoding = !COMPRESSIBLE.has(ext) || st.size < 1024 ? null : /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
+    const encoding = !COMPRESSIBLE.has(ext) || size < 1024 ? null : /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
     if (encoding) {
-      const key = `${file}:${st.mtimeMs}:${encoding}`;
+      const key = raw ? `${etag}:${encoding}` : `${file}:${st.mtimeMs}:${encoding}`;
       body = compressed.get(key);
       if (!body) {
-        const raw = fs.readFileSync(file);
+        const source = raw || fs.readFileSync(file);
         body =
           encoding === 'br'
-            ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 10, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } })
-            : zlib.gzipSync(raw, { level: 9 });
+            ? zlib.brotliCompressSync(source, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 10, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: source.length } })
+            : zlib.gzipSync(source, { level: 9 });
         compressed.set(key, body);
       }
       headers['Content-Encoding'] = encoding;
       headers['Content-Length'] = body.length;
     } else {
-      headers['Content-Length'] = st.size;
+      headers['Content-Length'] = size;
     }
     res.writeHead(status, headers);
     if (req.method === 'HEAD') return res.end();
     if (body) return res.end(body);
+    if (raw) return res.end(raw);
     fs.createReadStream(file).pipe(res);
+  }
+
+  // Pages with their link preview card (deploy/server/share.js), from share.json written by the build.
+  let pages = null;
+  function pageWithCard(index, ist, url) {
+    const dataFile = path.join(root, 'share.json');
+    const dst = stat(dataFile);
+    if (!dst) return null;
+    const key = `${ist.mtimeMs}:${dst.mtimeMs}`;
+    if (pages?.key !== key) pages = { key, html: fs.readFileSync(index, 'utf8'), data: JSON.parse(fs.readFileSync(dataFile, 'utf8')), built: new Map() };
+    const card = cardFor(pages.data, decodeURIComponent(url.pathname), url.searchParams);
+    if (!card) return null;
+    let html = pages.built.get(card.url);
+    if (!html) {
+      html = Buffer.from(withCard(pages.html, card));
+      pages.built.set(card.url, html);
+    }
+    return html;
   }
 
   function redirect(res, location) {
@@ -129,8 +152,10 @@ function createHandler(root) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000');
 
       let urlPath;
+      let url;
       try {
-        urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+        url = new URL(req.url, 'http://x');
+        urlPath = decodeURIComponent(url.pathname);
       } catch {
         res.writeHead(400, SECURITY);
         return res.end();
@@ -149,7 +174,8 @@ function createHandler(root) {
       }
       if (!PAGES.test(urlPath)) return redirect(res, '/');
       const index = path.join(root, 'index.html');
-      return send(req, res, index, fs.statSync(index), '/index.html');
+      const ist = fs.statSync(index);
+      return send(req, res, index, ist, '/index.html', 200, pageWithCard(index, ist, url));
     } catch (e) {
       console.error(e);
       if (!res.headersSent) res.writeHead(500, SECURITY);

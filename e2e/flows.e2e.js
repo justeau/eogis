@@ -1,7 +1,7 @@
 // Smoke flows: typing in each editor, the draft survives a reload, dialogs pass the WCAG audit.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { expectClean, watch } from './helpers';
+import { expectClean, save, watch } from './helpers';
 
 const axe = async (page, include) => {
   const r = await new AxeBuilder({ page }).include(include).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -390,5 +390,59 @@ test('Existing map: copied whole into a text, a presentation and a spreadsheet',
   await expect(page.getByRole('dialog', { name: 'Modifier la carte' })).toBeHidden();
   await page.waitForTimeout(2500); // autosave delay
   expect(seen.external, 'no basemap: nothing contacted').toEqual([]);
+  await expectClean(seen);
+});
+
+test('Sharing: the dialog (links, e-mail, QR code), a template link, and the invitation shown once', async ({ page, context }) => {
+  const seen = await watch(page);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Saving downloads a copy (no File System Access API), as in e2e/files.e2e.js.
+  await page.addInitScript(() => {
+    for (const k of ['showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker']) {
+      delete Window.prototype[k];
+      delete window[k];
+    }
+  });
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('button', { name: /Partager/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Partager EoGIS' });
+  await expect(dialog).toBeVisible();
+  expect(await axe(page, 'dialog[open]')).toEqual([]);
+  await dialog.getByRole('button', { name: 'Copier le lien' }).click();
+  await expect(dialog.getByRole('button', { name: 'Lien copié' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://eogis.com/');
+  // Plain links, opened in a new tab: nothing of the networks is loaded.
+  await expect(dialog.locator('[data-network="linkedin"]')).toHaveAttribute('href', 'https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feogis.com%2F');
+  await expect(dialog.locator('[data-network="whatsapp"]')).toHaveAttribute('target', '_blank');
+  await expect(dialog.getByRole('link', { name: 'E-mail' })).toHaveAttribute('href', /^mailto:\?subject=D%C3%A9couvrez%20EoGIS&body=/);
+  await expect(dialog.getByRole('img', { name: 'QR code de https://eogis.com/' })).toBeVisible();
+  // Mastodon asks for the server first.
+  await dialog.locator('[data-network="mastodon"]').click();
+  const server = page.getByRole('dialog', { name: 'Votre serveur Mastodon' });
+  await expect(server).toBeVisible();
+  await context.route('https://piaille.fr/**', (r) => r.fulfill({ body: 'ok' })); // the server is not contacted for real
+  const popup = page.waitForEvent('popup');
+  await server.getByRole('textbox').fill('@moi@piaille.fr');
+  await server.getByRole('button', { name: 'Ouvrir' }).click();
+  const tab = await popup;
+  await tab.waitForURL(/^https:\/\/piaille\.fr\/share\?text=EoGIS/);
+  await tab.close();
+  await dialog.getByRole('button', { name: 'Fermer' }).click();
+  await expect(dialog).toBeHidden();
+
+  // A template link opens its preview, and the preview shares its own link.
+  await page.goto('/templates?t=slides/pitch-deck&lang=en');
+  await expect(page.getByRole('heading', { name: 'Pitch deck' })).toBeVisible();
+  await page.getByRole('button', { name: 'Partager ce modèle' }).click();
+  await expect(page.getByRole('dialog', { name: 'Partager ce modèle' })).toContainText('https://eogis.com/templates?t=slides%2Fpitch-deck&lang=en');
+
+  // The invitation: once, after the third document saved or exported.
+  await page.goto('/doc');
+  await page.locator('.ProseMirror').click();
+  await page.keyboard.type('Bonjour');
+  for (let i = 0; i < 3; i++) await save(page);
+  await expect(page.getByText('EoGIS vous a été utile ? Faites-le connaître.')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('eogis.share-invite'))).toBe('done');
+  expect(seen.external, 'nothing contacted').toEqual([]);
   await expectClean(seen);
 });

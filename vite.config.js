@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { routePreload } from './vite/routePreload';
 import { mediaLibrary } from './vite/mediaLibrary';
+import { shareMeta } from './vite/shareMeta';
 import { DEFAULT_LANGUAGE, LANGUAGES, STORAGE_KEY } from './src/i18n/languages';
 
 /**
@@ -48,6 +49,7 @@ export default defineConfig({
     tailwindcss(),
     cspPlugin,
     mediaLibrary(),
+    shareMeta(),
     routePreload({ languages: LANGUAGES.map((l) => l.code), defaultLanguage: DEFAULT_LANGUAGE, storageKey: STORAGE_KEY }),
     VitePWA({
       // 'prompt': a new version never replaces the code under a user mid-edit;
@@ -73,7 +75,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         // Self-removing service workers (deploy/DEPLOYMENT.md).
         // Document fonts (≈ 2 MB in all) are cached when first used, not installed up front.
-        globIgnores: ['service-worker.js', 'eogis/service-worker.js', 'assets/*.woff2', 'assets/*.woff', 'assets/media-*/**'],
+        globIgnores: ['service-worker.js', 'eogis/service-worker.js', 'share.json', 'share/**', 'assets/*.woff2', 'assets/*.woff', 'assets/media-*/**'],
         navigateFallback: '/index.html',
         runtimeCaching: [
           {

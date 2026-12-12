@@ -36,6 +36,7 @@ npm run serve           # http://localhost:3000 (Ctrl+C to stop)
 |------|------|
 | `app.js` | Application startup file (Passenger) |
 | `server.js` | Serves the files, security headers, caching, compression, redirects |
+| `share.js` | Link preview cards written into each page (from `site/share.json`) |
 | `package.json` | CommonJS, no dependency |
 | `site/` | The built site (a copy of `dist/`) |
 
@@ -96,7 +97,12 @@ curl -sI https://eogis.com/ | grep -iE 'HTTP/|content-security|x-frame|referrer|
 curl -sI https://eogis.com/nowhere | grep -iE 'HTTP/|location'    # 301 → /
 curl -sI http://eogis.com/ | grep -iE 'HTTP/|location'            # 301 → https://
 curl -s  https://eogis.com/service-worker.js | head -3            # self-removing service worker
+curl -s 'https://eogis.com/templates?t=doc/cv-modern' | grep -o 'og:title" content="[^"]*'   # preview card
 ```
+
+Link previews as the networks see them (they keep a card in cache for a while; these tools refresh it):
+Facebook Sharing Debugger (developers.facebook.com/tools/debug), LinkedIn Post Inspector (linkedin.com/post-inspector).
+Paste https://eogis.com/ and https://eogis.com/templates?t=slides/pitch-deck
 
 Then, from the repository folder, the launch tests against the live site
 (8 pages in light/dark/English/phone, CSP, third-party requests, accessibility):

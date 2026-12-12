@@ -113,3 +113,68 @@ describe('the host server', () => {
     expect((await get('/', {}, 'POST')).status).toBe(405);
   });
 });
+
+describe('link preview cards', () => {
+  let dir2;
+  let server2;
+  let port2;
+  const at = (path, headers = {}) =>
+    new Promise((resolve, reject) => {
+      const req = request({ port: port2, path, headers: { host: 'eogis.com', ...headers } }, (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() }));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+  const meta = (html, key) => html.match(new RegExp(`(?:property|name)="${key}" content="([^"]*)"`))?.[1];
+
+  beforeAll(async () => {
+    const { shareData } = await import('../../vite/shareMeta.js');
+    dir2 = mkdtempSync(join(tmpdir(), 'eogis-share-'));
+    writeFileSync(join(dir2, 'index.html'), `<!doctype html><html lang="fr"><head><!--share--><meta name="description" content="x" /><!--/share--><title>EoGIS</title></head><body>${'<p>app</p>'.repeat(200)}</body></html>`);
+    const tpl = { id: 'slides/pitch-deck', module: 'slides', title: { fr: 'Pitch « levée »', en: 'Pitch deck' }, desc: { fr: 'Pour convaincre & lever', en: 'To raise funds' } };
+    writeFileSync(join(dir2, 'share.json'), JSON.stringify(shareData([tpl])));
+    server2 = createServer(dir2);
+    await new Promise((r) => server2.listen(0, r));
+    port2 = server2.address().port;
+  });
+  afterAll(() => {
+    server2.close();
+    rmSync(dir2, { recursive: true, force: true });
+  });
+
+  it('gives each page its own card, in French by default', async () => {
+    const home = (await at('/')).body;
+    expect(meta(home, 'og:url')).toBe('https://eogis.com/');
+    expect(meta(home, 'og:image')).toBe('https://eogis.com/share/home-fr.jpg');
+    expect(meta(home, 'twitter:card')).toBe('summary_large_image');
+    const doc = (await at('/doc')).body;
+    expect(doc).toContain('<title>Texte · EoGIS</title>');
+    expect(meta(doc, 'og:image')).toBe('https://eogis.com/share/doc-fr.jpg');
+    expect(doc).toContain('<p>app</p>');
+  });
+
+  it('in English with ?lang=en, and per template with ?t=', async () => {
+    const en = (await at('/sheet?lang=en')).body;
+    expect(en).toContain('<html lang="en"');
+    expect(meta(en, 'og:title')).toBe('Spreadsheet · EoGIS');
+    expect(meta(en, 'og:url')).toBe('https://eogis.com/sheet?lang=en');
+    const tpl = (await at('/templates?t=slides/pitch-deck&utm=x')).body;
+    expect(meta(tpl, 'og:title')).toBe('Pitch « levée » : modèle gratuit · EoGIS');
+    expect(meta(tpl, 'og:description')).toBe('Pour convaincre &amp; lever');
+    expect(meta(tpl, 'og:image')).toBe('https://eogis.com/share/slides-fr.jpg');
+    expect(meta(tpl, 'og:url')).toBe('https://eogis.com/templates?t=slides%2Fpitch-deck');
+    const unknown = (await at('/templates?t=nothing')).body;
+    expect(meta(unknown, 'og:title')).toBe('317 modèles gratuits · EoGIS');
+  });
+
+  it('compresses and revalidates these pages like index.html', async () => {
+    const r = await at('/map', { 'accept-encoding': 'br' });
+    expect(r.headers['content-encoding']).toBe('br');
+    expect(r.headers['cache-control']).toBe('no-cache');
+    const again = await at('/map', { 'if-none-match': r.headers.etag });
+    expect(again.status).toBe(304);
+  });
+});

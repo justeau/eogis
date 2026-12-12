@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Loader2, Search, X } from 'lucide-react';
+import { Loader2, Search, Share2, X } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import { MODULES, MODULE_ORDER } from '../core/modules';
 import { newId } from '../core/id';
 import { Header } from '../shell/Header';
 import { Footer } from '../shell/Footer';
 import { useFileActions } from '../shell/useFileActions';
+import { useShare } from '../shell/useShare';
 import { CATEGORIES, TEMPLATE_LANGS, buildFile, fileName, loadCatalog, templateLang } from '../templates/index';
 import { PREVIEW_RATIO, TemplatePreview } from '../templates/Preview';
 import { isLocal } from '../templates/build/map';
@@ -19,7 +20,7 @@ export default function TemplatesPage() {
   const [params, setParams] = useSearchParams();
   const [all, setAll] = useState(null);
   const [query, setQuery] = useState('');
-  const [lang, setLang] = useState(() => templateLang(language));
+  const [lang, setLang] = useState(() => (TEMPLATE_LANGS.includes(params.get('lang')) ? params.get('lang') : templateLang(language)));
   const [selected, setSelected] = useState(null);
   const module = MODULES[params.get('module')] ? params.get('module') : 'all';
   const cat = params.get('cat') || 'all';
@@ -28,7 +29,13 @@ export default function TemplatesPage() {
     document.title = `${t('tpl.title')} · EoGIS`;
   }, [t]);
   useEffect(() => {
-    loadCatalog().then(setAll);
+    loadCatalog().then((list) => {
+      setAll(list);
+      // A shared link (/templates?t=slides/pitch-deck) opens that template's preview.
+      const shared = list.find((x) => x.id === params.get('t'));
+      if (shared) setSelected(shared);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setFilter = (m, c = 'all') => {
@@ -161,6 +168,7 @@ function Card({ tpl, lang, onOpen }) {
 function PreviewDialog({ tpl, lang, setLang, onClose }) {
   const { t } = useT();
   const { show, reportError } = useFileActions();
+  const { shareTemplate } = useShare();
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const [place, setPlace] = useState(null);
@@ -238,6 +246,9 @@ function PreviewDialog({ tpl, lang, setLang, onClose }) {
               <button type="button" className="btn-primary flex-1 justify-center" onClick={use} disabled={busy} autoFocus>
                 {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
                 {t('tpl.use')}
+              </button>
+              <button type="button" className="btn-outline px-2.5" onClick={() => shareTemplate(tpl, lang)} aria-label={t('share.template-title')} title={t('share.template-title')}>
+                <Share2 size={16} aria-hidden />
               </button>
             </div>
           </div>

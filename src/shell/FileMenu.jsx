@@ -7,6 +7,7 @@ import { toast } from '../ui/toastStore';
 import { useFileActions } from './useFileActions';
 import { ExportDialog } from './ExportDialog';
 import { useExportStore } from '../core/exporters';
+import { useShare } from './useShare';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const mod = isMac ? '⌘' : 'Ctrl+';
@@ -17,6 +18,7 @@ export function FileMenu() {
   const doc = useDocumentStore((s) => s.doc);
   const rename = useDocumentStore((s) => s.rename);
   const { openFile, newDocument, newFromTemplate, save } = useFileActions();
+  const { shareSite } = useShare();
   const [renaming, setRenaming] = useState(false);
   const [exporting, setExporting] = useState(false);
   const canExport = useExportStore((s) => s.exporters.length > 0);
@@ -32,6 +34,8 @@ export function FileMenu() {
     'separator',
     { label: t('file.rename'), onSelect: () => setRenaming(true) },
     { label: t('file.print'), shortcut: `${mod}P`, onSelect: () => window.print() },
+    'separator',
+    { label: t('share.menu'), onSelect: shareSite },
   ];
 
   return (
