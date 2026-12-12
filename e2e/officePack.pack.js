@@ -1,4 +1,4 @@
-// Office pack (PLAN.md M18 item 7): files exported by EoGIS, made in a real browser from
+// Office pack: files exported by EoGIS, made in a real browser from
 // templates with an icon and a map added, to be opened by hand in Microsoft Word, Excel and
 // PowerPoint (or other office suites). Not part of `npm run e2e`.
 //   npm run office-pack   →   office-pack/ (not in the repository)

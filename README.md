@@ -3,8 +3,6 @@
 A small office suite in the browser: text, spreadsheet, slides and maps. No account, no tracking, no server, open formats (OpenDocument, GeoJSON). The app is available in French and English.
 Live at https://eogis.com.
 
-The full plan and the decisions taken are in [PLAN.md](PLAN.md).
-
 ## Development
 
 Node 24 required (`nvm use 24`).

@@ -11,7 +11,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, STORAGE_KEY } from './src/i18n/languages';
  * Content-Security-Policy, injected only in production builds
  * (Vite dev server relies on inline scripts/styles for HMR).
  * Every external origin must be listed here AND on /privacy (src/pages/StaticPages.jsx).
- * Map sources: free, without account or key, no Esri / CARTO (PLAN.md §4.4).
+ * Map sources: free, without account or key,, no Esri / CARTO.
  */
 const MAP_IMG = 'https://tiles.openfreemap.org https://tile.openstreetmap.org https://data.geopf.fr https://gibs.earthdata.nasa.gov';
 const MAP_CONNECT = `${MAP_IMG} https://nominatim.openstreetmap.org`;

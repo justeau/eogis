@@ -1,5 +1,5 @@
 /**
- * Basemaps. Only free sources without account, key or contractual quota (PLAN.md §4.4).
+ * Basemaps. Only free sources without account, key or contractual quota.
  * No Esri, no CARTO. Each domain is listed on /privacy and allowed in the CSP.
  */
 import TileLayer from 'ol/layer/Tile';

@@ -145,7 +145,3 @@ npm run release
 Upload and extract `eogis.zip` as in §3 **over** `~/eogis/` (overwrite), then **Setup Node.js App › Restart**.
 Old files in `site/assets/` can stay: they are ignored (hashed names). Visitors see
 "New version available — Reload" on their next visit.
-
-## After going live
-
-- Tick the go-live step of the current milestone in `PLAN.md`.

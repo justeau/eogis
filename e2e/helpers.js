@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 
 export const ROUTES = ['/', '/doc', '/sheet', '/slides', '/map', '/templates', '/privacy', '/about'];
 
-// Map tiles are the only third-party requests a page may make on load (PLAN.md §4.4, /privacy).
+// Map tiles are the only third-party requests a page may make on load (listed on /privacy).
 export const MAP_TILE_HOSTS = ['tiles.openfreemap.org'];
 
 // The site's own hosts: the local preview, or the live site when E2E_BASE_URL is set.

@@ -2,7 +2,7 @@
 """
 Boundary data of the map templates ("colour-in maps"), made light enough to ship with the site.
 
-Sources (download them next to this script's output folder, see deploy notes in PLAN.md):
+Sources (download them into one folder):
   ne_50m_admin_0_countries.geojson   Natural Earth 1:50m, public domain
       https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
   regions-version-simplifiee.geojson, departements-version-simplifiee.geojson
