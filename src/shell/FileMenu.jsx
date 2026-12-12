@@ -8,13 +8,18 @@ import { useFileActions } from './useFileActions';
 import { ExportDialog } from './ExportDialog';
 import { useExportStore } from '../core/exporters';
 import { useShare } from './useShare';
+import { useIsPhone } from '../ui/useIsPhone';
+import { useTheme } from '../theme/useTheme';
+import { LANGUAGES } from '../i18n/languages';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const mod = isMac ? '⌘' : 'Ctrl+';
 
 /** The single File menu, identical in every module. */
 export function FileMenu() {
-  const { t } = useT();
+  const { t, language, setLanguage } = useT();
+  const phone = useIsPhone();
+  const { isDark, toggleTheme } = useTheme();
   const doc = useDocumentStore((s) => s.doc);
   const rename = useDocumentStore((s) => s.rename);
   const { openFile, newDocument, newFromTemplate, save } = useFileActions();
@@ -37,6 +42,12 @@ export function FileMenu() {
     'separator',
     { label: t('share.menu'), onSelect: shareSite },
   ];
+  // On phones the header has no room for the language and theme: they come here.
+  if (phone) {
+    const other = LANGUAGES.find((l) => l.code !== language);
+    items.push('separator', { label: isDark ? t('header.theme-light') : t('header.theme-dark'), onSelect: toggleTheme });
+    if (other) items.push({ label: other.label, hint: other.code.toUpperCase(), onSelect: () => setLanguage(other.code) });
+  }
 
   return (
     <>

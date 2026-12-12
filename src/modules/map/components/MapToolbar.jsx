@@ -4,6 +4,7 @@ import { useT } from '../../../i18n/I18nProvider';
 import { useMapStore } from '../mapStore';
 import { SearchBox } from './SearchBox';
 import { BasemapPicker } from './BasemapPicker';
+import { More, ToolbarFrame } from '../../../ui/PhoneToolbar';
 
 function Btn({ icon: Icon, label, active, disabled, onClick }) {
   return (
@@ -30,7 +31,7 @@ export function MapToolbar({ onImport, onExport, onFit }) {
   const togglePanel = (p) => setPanel(panel === p ? null : p);
 
   return (
-    <div className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
+    <ToolbarFrame className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
       <Btn icon={Undo2} label={`${t('doc.undo')} (Ctrl+Z)`} disabled={!undoStack.length} onClick={undo} />
       <Btn icon={Redo2} label={`${t('doc.redo')} (Ctrl+Y)`} disabled={!redoStack.length} onClick={redo} />
       <Sep />
@@ -39,21 +40,29 @@ export function MapToolbar({ onImport, onExport, onFit }) {
       {toolBtn('line', Spline, 'map.tool.line')}
       {toolBtn('polygon', Pentagon, 'map.tool.polygon')}
       {toolBtn('text', Type, 'map.tool.text')}
+      <More>
+        <Sep />
+        {toolBtn('measure-line', Ruler, 'map.tool.measure-line')}
+        {toolBtn('measure-area', SquareDashed, 'map.tool.measure-area')}
+      </More>
       <Sep />
-      {toolBtn('measure-line', Ruler, 'map.tool.measure-line')}
-      {toolBtn('measure-area', SquareDashed, 'map.tool.measure-area')}
-      <Sep />
-      <Btn icon={Shapes} label={t('map.icons')} onClick={() => pickMapIcon(t('map.icons'))} />
+      <More>
+        <Btn icon={Shapes} label={t('map.icons')} onClick={() => pickMapIcon(t('map.icons'))} />
+      </More>
       <Btn icon={Palette} label={t('map.panel.style')} active={panel === 'style'} onClick={() => togglePanel('style')} />
-      <Btn icon={ChartColumnBig} label={t('map.panel.thematic')} active={panel === 'thematic'} onClick={() => togglePanel('thematic')} />
+      <More>
+        <Btn icon={ChartColumnBig} label={t('map.panel.thematic')} active={panel === 'thematic'} onClick={() => togglePanel('thematic')} />
+      </More>
       <Btn icon={Table2} label={t('map.table')} active={tableOpen} onClick={() => toggleTable()} />
-      <Sep />
-      <Btn icon={Upload} label={t('map.import')} onClick={onImport} />
-      {onExport && <Btn icon={ImageDown} label={t('map.export-png')} onClick={onExport} />}
-      <Btn icon={Maximize} label={t('map.fit')} disabled={!items.length} onClick={onFit} />
-      <span className="ms-auto" />
-      <SearchBox />
+      <More>
+        <Sep />
+        <Btn icon={Upload} label={t('map.import')} onClick={onImport} />
+        {onExport && <Btn icon={ImageDown} label={t('map.export-png')} onClick={onExport} />}
+        <Btn icon={Maximize} label={t('map.fit')} disabled={!items.length} onClick={onFit} />
+        <span className="ms-auto" />
+        <SearchBox />
+      </More>
       <BasemapPicker />
-    </div>
+    </ToolbarFrame>
   );
 }

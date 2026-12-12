@@ -410,7 +410,7 @@ export default function SlidesEditor() {
   return (
     <div className="slides-editor flex h-full flex-col">
       <SlidesToolbar insert={insert} onPresent={() => useSlidesStore.getState().present(0)} onSpeaker={openSpeaker} onAlt={setAltFor} />
-      <div className="no-print flex min-h-0 flex-1">
+      <div className="no-print flex min-h-0 flex-1 max-md:flex-col-reverse">
         <SlideRail onAdd={insert.slide} />
         <div
           className="slides-stage flex min-w-0 flex-1 flex-col bg-neutral-100 dark:bg-neutral-900/60"
@@ -435,7 +435,7 @@ export default function SlidesEditor() {
         >
           <MasterBanner />
           <SlideCanvas onEditMap={editMap} onEditChart={(o) => useSlidesStore.getState().openDialog({ type: 'chart', id: o.id })} />
-          <div className="shrink-0 border-t border-neutral-200 bg-white px-4 py-2 dark:border-neutral-800 dark:bg-neutral-950">
+          <div className="shrink-0 border-t border-neutral-200 bg-white px-4 py-2 dark:border-neutral-800 dark:bg-neutral-950 max-md:hidden">
             <label htmlFor="slide-notes" className="mb-1 block text-xs font-medium muted">
               {t('slides.notes')}
             </label>

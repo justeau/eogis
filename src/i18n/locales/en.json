@@ -893,5 +893,7 @@
   "tpl.where-hint": "Map templates open on this continent or country; the others follow it too.",
   "tpl.where-needed": "Choose a country (or a place) for this template.",
   "tpl.regions-count": "{count} regions to colour",
-  "tpl.example": "Preview: an example"
+  "tpl.example": "Preview: an example",
+  "toolbar.more": "More tools",
+  "toolbar.less": "Fewer tools"
 }

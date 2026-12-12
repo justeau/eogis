@@ -893,5 +893,7 @@
   "tpl.where-hint": "Les modèles de cartes s'ouvrent sur ce continent ou ce pays.",
   "tpl.where-needed": "Choisissez un pays (ou un lieu) pour ce modèle.",
   "tpl.regions-count": "{count} régions à colorier",
-  "tpl.example": "Aperçu : un exemple"
+  "tpl.example": "Aperçu : un exemple",
+  "toolbar.more": "Plus d'outils",
+  "toolbar.less": "Moins d'outils"
 }

@@ -84,8 +84,9 @@ export function clearPrintPage() {
 
 /**
  * The editor on page sheets. zoom: number, or 'fit' (page width fits the window, at most 100 %).
+ * reading (phones): one column as wide as the screen, without sheets, at 100 %.
  */
-export function PageView({ editor, page, styles, pages, zoom, title, date, onZoomChange }) {
+export function PageView({ editor, page, styles, pages, zoom, title, date, onZoomChange, reading = false }) {
   const area = useRef(null);
   const L = useMemo(() => pageLayout(page), [page]);
   const p = resolvePage(page);
@@ -101,7 +102,7 @@ export function PageView({ editor, page, styles, pages, zoom, title, date, onZoo
     ro.observe(el);
     return () => ro.disconnect();
   }, [L.width]);
-  const scale = zoom === 'fit' ? fit : zoom;
+  const scale = reading ? 1 : zoom === 'fit' ? fit : zoom;
   useEffect(() => onZoomChange?.(scale), [scale, onZoomChange]);
 
   const sheets = Array.from({ length: Math.max(1, pages) }, (_, k) => k);
@@ -113,6 +114,15 @@ export function PageView({ editor, page, styles, pages, zoom, title, date, onZoo
         <span>{fillFields(b.left, fields(k))}</span>
         <span>{fillFields(b.center, fields(k))}</span>
         <span>{fillFields(b.right, fields(k))}</span>
+      </div>
+    );
+
+  if (reading)
+    return (
+      <div ref={area} className="doc-area doc-reading doc-scroll min-h-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && editor?.commands.focus('end')}>
+        <div className="doc-sheets" style={{ ...vars, '--page-h': 'auto', '--m-top': '20px', '--m-right': '18px', '--m-bottom': '48px', '--m-left': '18px' }}>
+          <EditorContent editor={editor} />
+        </div>
       </div>
     );
 

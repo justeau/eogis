@@ -5,10 +5,12 @@ import { toast } from '../../../ui/toastStore';
 import { sizeOf } from '../model/deck';
 import { useSlidesStore } from '../slidesStore';
 import { SlideView } from './SlideView';
+import { useIsPhone } from '../../../ui/useIsPhone';
 
 const THUMB_W = 180;
+const PHONE_THUMB_W = 112;
 
-/** Slide list: click to edit, drag (or Alt+↑/↓) to reorder, Delete to remove. */
+/** Slide list: click to edit, drag (or Alt+↑/↓) to reorder, Delete to remove. On phones, a strip under the slide. */
 export function SlideRail({ onAdd }) {
   const { t } = useT();
   const deck = useSlidesStore((s) => s.deck);
@@ -16,7 +18,8 @@ export function SlideRail({ onAdd }) {
   const { go, move, remove, duplicate, undo } = useSlidesStore.getState();
   const [drag, setDrag] = useState(null); // { from, over }
   const listRef = useRef(null);
-  const scale = THUMB_W / sizeOf(deck).w;
+  const phone = useIsPhone();
+  const scale = (phone ? PHONE_THUMB_W : THUMB_W) / sizeOf(deck).w;
 
   const focusItem = (i) => requestAnimationFrame(() => listRef.current?.querySelectorAll('[data-slide]')[i]?.focus());
 
@@ -39,12 +42,12 @@ export function SlideRail({ onAdd }) {
   };
 
   return (
-    <nav className="no-print flex w-56 shrink-0 flex-col border-e border-neutral-200 dark:border-neutral-800" aria-label={t('slides.list')}>
-      <ol ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+    <nav className="no-print flex w-56 shrink-0 flex-col border-e border-neutral-200 dark:border-neutral-800 max-md:w-full max-md:flex-row max-md:border-e-0 max-md:border-t" aria-label={t('slides.list')}>
+      <ol ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 max-md:flex max-md:gap-3 max-md:space-y-0 max-md:overflow-x-auto max-md:overflow-y-hidden max-md:py-2">
         {deck.slides.map((s, i) => (
           <li
             key={s.id}
-            className={`flex gap-1.5 ${drag && drag.over === i && drag.from !== i ? (drag.from < i ? 'drop-after' : 'drop-before') : ''}`}
+            className={`flex gap-1.5 max-md:shrink-0 ${drag && drag.over === i && drag.from !== i ? (drag.from < i ? 'drop-after' : 'drop-before') : ''}`}
             onDragOver={(e) => {
               if (!drag) return;
               e.preventDefault();
@@ -84,10 +87,10 @@ export function SlideRail({ onAdd }) {
           </li>
         ))}
       </ol>
-      <div className="border-t border-neutral-200 p-2 dark:border-neutral-800">
-        <button type="button" className="btn-ghost w-full justify-center" onClick={() => onAdd('content')}>
+      <div className="border-t border-neutral-200 p-2 dark:border-neutral-800 max-md:flex max-md:items-center max-md:border-s max-md:border-t-0">
+        <button type="button" className="btn-ghost w-full justify-center max-md:h-12 max-md:w-12 max-md:px-0" onClick={() => onAdd('content')} aria-label={phone ? t('slides.add') : undefined}>
           <Plus size={16} aria-hidden />
-          {t('slides.add')}
+          <span className="max-md:hidden">{t('slides.add')}</span>
         </button>
       </div>
     </nav>

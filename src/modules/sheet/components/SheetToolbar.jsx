@@ -37,6 +37,7 @@ import { FORMATS, DEFAULT_DECIMALS, hasDecimals } from '../model/values';
 import { colName } from '../model/address';
 import { ColorPicker } from '../../doc/rich/ColorPicker';
 import { FONTS, FONT_SIZES } from '../../doc/rich/fonts';
+import { More, ToolbarFrame } from '../../../ui/PhoneToolbar';
 
 const focusGrid = () => document.querySelector('.sheet-grid')?.focus();
 
@@ -87,10 +88,11 @@ export function SheetToolbar() {
   const toggle = (key) => st().setStyle({ [key]: s[key] ? null : true });
 
   return (
-    <div className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
+    <ToolbarFrame className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
       <Btn icon={Undo2} label={`${t('doc.undo')} (Ctrl+Z)`} disabled={!undoStack.length} onClick={() => st().undo()} />
       <Btn icon={Redo2} label={`${t('doc.redo')} (Ctrl+Y)`} disabled={!redoStack.length} onClick={() => st().redo()} />
       <Sep />
+      <More>
       <select
         value={font}
         onChange={(e) => {
@@ -124,9 +126,11 @@ export function SheetToolbar() {
           </option>
         ))}
       </select>
+      </More>
       <Btn icon={Bold} label={`${t('doc.bold')} (Ctrl+B)`} active={!!s.bold} onClick={() => toggle('bold')} />
       <Btn icon={Italic} label={`${t('doc.italic')} (Ctrl+I)`} active={!!s.italic} onClick={() => toggle('italic')} />
       <Btn icon={Underline} label={`${t('doc.underline')} (Ctrl+U)`} active={!!s.underline} onClick={() => toggle('underline')} />
+      <More>
       <Btn icon={Strikethrough} label={t('doc.strike')} active={!!s.strike} onClick={() => toggle('strike')} />
       <ColorPicker icon={Baseline} label={t('doc.text-color')} value={s.color} autoLabel={t('doc.color-auto')} customLabel={t('doc.color-custom')} onPick={(c) => st().setStyle({ color: c })} />
       <ColorPicker icon={PaintBucket} label={t('sheet.fill')} value={s.bg} autoLabel={t('doc.highlight-none')} customLabel={t('doc.color-custom')} onPick={(c) => st().setStyle({ bg: c })} />
@@ -139,10 +143,12 @@ export function SheetToolbar() {
           onSelect: () => (m === 'thick-bottom' ? st().setBorders('bottom', '1.75pt solid #000000') : st().setBorders(m)),
         }))}
       />
+      </More>
       <Sep />
       <Btn icon={AlignLeft} label={t('doc.align.left')} active={s.align === 'left'} onClick={() => st().setStyle({ align: s.align === 'left' ? null : 'left' })} />
       <Btn icon={AlignCenter} label={t('doc.align.center')} active={s.align === 'center'} onClick={() => st().setStyle({ align: s.align === 'center' ? null : 'center' })} />
       <Btn icon={AlignRight} label={t('doc.align.right')} active={s.align === 'right'} onClick={() => st().setStyle({ align: s.align === 'right' ? null : 'right' })} />
+      <More>
       <Menu
         label={<span className="text-xs">{t(`sheet.valign.${s.valign || 'bottom'}`)}</span>}
         ariaLabel={`${t('sheet.valign')} : ${t(`sheet.valign.${s.valign || 'bottom'}`)}`}
@@ -172,11 +178,13 @@ export function SheetToolbar() {
       <Btn icon={DecimalsArrowRight} label={t('sheet.dec-more')} disabled={!hasDecimals(format)} onClick={() => st().stepDecimals(1, dec)} />
       <Btn icon={Eraser} label={t('sheet.clear-format')} onClick={() => st().clearFormat()} />
       <Btn icon={Highlighter} label={t('sheet.cond.title')} onClick={() => st().openDialog('cond')} />
+      </More>
       <Sep />
       <Btn icon={ArrowDownAZ} label={t('sheet.sort-asc')} disabled={filtering} onClick={() => st().sort(sel.c, 1)} />
       <Btn icon={ArrowUpZA} label={t('sheet.sort-desc')} disabled={filtering} onClick={() => st().sort(sel.c, -1)} />
       {filtering ? <Btn icon={FilterX} label={t('sheet.filter-clear')} active onClick={() => st().setFilter(filter.col, '')} /> : <Btn icon={Filter} label={t('sheet.filter')} onClick={() => st().openFilterPrompt(sel.c)} />}
       <Sep />
+      <More>
       <Menu
         label={
           <>
@@ -212,6 +220,7 @@ export function SheetToolbar() {
           { label: t('sheet.freeze.none'), onSelect: () => st().setFreeze(0, 0), disabled: !frozenRows && !frozenCols },
         ]}
       />
+      </More>
       <Menu
         label={
           <>
@@ -223,6 +232,7 @@ export function SheetToolbar() {
         buttonClassName={menuBtn}
         items={['bar', 'barh', 'line', 'area', 'pie'].map((k) => ({ label: t(`sheet.chart.${k}`), onSelect: () => st().insertChart(k), disabled: filtering }))}
       />
+      <More>
       <Btn icon={Shapes} label={t('media.insert')} disabled={filtering} onClick={() => openMedia((m) => st().insertImage(m), { caption: false })} />
       <Menu
         label={<MapIcon size={16} aria-hidden />}
@@ -233,10 +243,13 @@ export function SheetToolbar() {
           { label: t('embed.map.existing'), onSelect: () => st().insertExistingMap(), disabled: filtering },
         ]}
       />
+      </More>
       {placedColor && (
         <ColorPicker icon={PaintBucket} label={t('media.recolor')} value={placedColor} customLabel={t('doc.color-custom')} onPick={(c) => c && st().updateChart(placed.id, { src: recolorMedia(placed.src, c) || placed.src })} />
       )}
-      <Btn icon={Printer} label={t('sheet.page.title')} onClick={() => st().openDialog('page')} />
-    </div>
+      <More>
+        <Btn icon={Printer} label={t('sheet.page.title')} onClick={() => st().openDialog('page')} />
+      </More>
+    </ToolbarFrame>
   );
 }

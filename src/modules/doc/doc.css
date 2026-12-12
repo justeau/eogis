@@ -37,6 +37,10 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 .dark .doc-sheet { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+/* Phones: the text as one reading column on white paper, as wide as the screen. */
+.doc-reading { background: #fff; }
+.doc-reading .doc-sheets { max-width: 40rem; }
+.doc-reading .doc-content { min-height: 100%; }
 .doc-band {
   position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1em;
   font-size: 9pt; line-height: 1.2; color: #595959; white-space: pre;

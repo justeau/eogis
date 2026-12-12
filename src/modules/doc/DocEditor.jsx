@@ -30,6 +30,8 @@ import { insertExistingMap, insertMap, insertTableFromFile, pasteTsvAsTable } fr
 import { SlashMenu } from './SlashMenu';
 import './rich/fonts.css';
 import './doc.css';
+import { ToolbarFrame } from '../../ui/PhoneToolbar';
+import { useIsPhone } from '../../ui/useIsPhone';
 
 const SIZE_WARNING = 15 * 1024 * 1024;
 const isOdt = (name) => ['odt', 'ott'].includes(extensionOf(name));
@@ -207,10 +209,14 @@ function RichEditor({ initial }) {
   const docAttrs = useEditorState({ editor, selector: ({ editor: e }) => ({ page: e?.state.doc.attrs.page ?? null, styles: e?.state.doc.attrs.styles ?? null }) });
   const page = docAttrs?.page ?? null;
   const styles = docAttrs?.styles ?? null;
-  layoutRef.current = useMemo(() => pageLayout(page), [page]);
+  // On phones the text is shown as a reading column, without pages: no pagination there.
+  // The document (its page setup, its export) is unchanged.
+  const phone = useIsPhone();
+  const layout = useMemo(() => pageLayout(page), [page]);
+  layoutRef.current = phone ? null : layout;
   useEffect(() => {
     editor?.commands.repaginate();
-  }, [editor, page, styles]);
+  }, [editor, page, styles, phone]);
 
   // Table of contents labels follow the UI language.
   useEffect(() => {
@@ -360,9 +366,9 @@ function RichEditor({ initial }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
+      <ToolbarFrame className="no-print flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-neutral-200 px-2 dark:border-neutral-800">
         {editor && <RichToolbar editor={editor} onLink={openLinkDialog} onFind={() => setFind({ replace: false })} onPageSetup={() => setDialog('page')} onStyles={() => setDialog('styles')} blockCtx={ctxProxy} />}
-      </div>
+      </ToolbarFrame>
       {find && (
         <FindBar
           editor={editor}
@@ -373,8 +379,8 @@ function RichEditor({ initial }) {
           }}
         />
       )}
-      <PageView editor={editor} page={page} styles={styles} pages={pages} zoom={zoom} title={title()} date={dateText} onZoomChange={setScale} />
-      <div className="no-print flex h-7 shrink-0 items-center justify-end gap-4 border-t border-neutral-200 px-4 text-xs muted dark:border-neutral-800">
+      <PageView editor={editor} page={page} styles={styles} pages={pages} zoom={zoom} title={title()} date={dateText} onZoomChange={setScale} reading={phone} />
+      <div className="no-print flex h-7 shrink-0 max-md:hidden items-center justify-end gap-4 border-t border-neutral-200 px-4 text-xs muted dark:border-neutral-800">
         <span>{t('doc.pages', { count: pages })}</span>
         <span>{t('editor.words', { count: stats?.words ?? 0 })}</span>
         <span>{t('editor.chars', { count: stats?.chars ?? 0 })}</span>

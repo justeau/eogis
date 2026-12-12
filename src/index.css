@@ -118,6 +118,46 @@ html[data-route] .boot, .boot.is-live { display: flex; flex-direction: column; h
   }
 }
 
+/* Phone toolbars (src/ui/PhoneToolbar.jsx): no effect on screens of 768 px and more. */
+.phone-more {
+  display: contents;
+}
+@media (max-width: 767px) {
+  .toolbar-frame {
+    height: 3rem;
+  }
+  .toolbar-frame:not([data-expanded]) .phone-more {
+    display: none;
+  }
+  .toolbar-frame[data-expanded],
+  .toolbar-frame[data-expanded] .toolbar-scroll {
+    flex-wrap: wrap;
+    height: auto;
+    overflow: visible;
+    row-gap: 0.25rem;
+  }
+  .toolbar-frame[data-expanded] {
+    padding-block: 0.25rem;
+  }
+  .toolbar-frame[data-expanded] .toolbar-scroll {
+    flex-basis: 100%;
+  }
+  /* Finger-sized buttons. */
+  .toolbar-frame .icon-btn {
+    min-width: 2.5rem;
+    height: 2.5rem;
+  }
+  .toolbar-more {
+    position: sticky;
+    inset-inline-end: 0;
+    margin-inline-start: auto;
+    background: var(--color-white);
+  }
+  .dark .toolbar-more {
+    background: var(--color-neutral-950);
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

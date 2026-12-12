@@ -70,12 +70,11 @@ export function Menu({ label, ariaLabel, items, align = 'start', buttonClassName
                   setOpen(false);
                   item.onSelect?.();
                 }}
-                className="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-sm hover:bg-neutral-100 focus:bg-neutral-100 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
+                className="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-sm max-md:py-2.5 max-md:text-base hover:bg-neutral-100 focus:bg-neutral-100 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
               >
                 <span>{item.label}</span>
-                {(item.shortcut || item.hint) && (
-                  <span className="text-xs muted">{item.shortcut || item.hint}</span>
-                )}
+                {item.shortcut && <span className="text-xs muted max-md:hidden">{item.shortcut}</span>}
+                {!item.shortcut && item.hint && <span className="text-xs muted">{item.hint}</span>}
               </button>
             )
           )}
