@@ -1,0 +1,4 @@
+{
+  "//": "The server files are CommonJS: Passenger  loads the startup file with require().",
+  "type": "commonjs"
+}

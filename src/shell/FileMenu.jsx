@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { useT } from '../i18n/I18nProvider';
+import { useDocumentStore } from '../core/documentStore';
+import { Menu } from '../ui/Menu';
+import { PromptDialog } from '../ui/PromptDialog';
+import { toast } from '../ui/toastStore';
+import { useFileActions } from './useFileActions';
+import { ExportDialog } from './ExportDialog';
+import { useExportStore } from '../core/exporters';
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+const mod = isMac ? '⌘' : 'Ctrl+';
+
+/** The single File menu, identical in every module. */
+export function FileMenu() {
+  const { t } = useT();
+  const doc = useDocumentStore((s) => s.doc);
+  const rename = useDocumentStore((s) => s.rename);
+  const { openFile, newDocument, newFromTemplate, save } = useFileActions();
+  const [renaming, setRenaming] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const canExport = useExportStore((s) => s.exporters.length > 0);
+
+  const items = [
+    { label: t('file.new'), onSelect: () => newDocument(doc.module) },
+    { label: t('file.new-from-template'), onSelect: () => newFromTemplate(doc.module) },
+    { label: t('file.open'), shortcut: `${mod}O`, onSelect: openFile },
+    'separator',
+    { label: t('file.save'), shortcut: `${mod}S`, onSelect: () => save() },
+    { label: t('file.save-as'), shortcut: isMac ? '⇧⌘S' : 'Ctrl+Shift+S', onSelect: () => save({ as: true }) },
+    { label: t('file.export'), disabled: !canExport, onSelect: () => setExporting(true) },
+    'separator',
+    { label: t('file.rename'), onSelect: () => setRenaming(true) },
+    { label: t('file.print'), shortcut: `${mod}P`, onSelect: () => window.print() },
+  ];
+
+  return (
+    <>
+      <Menu label={t('file.menu')} items={items} align="end" />
+      <ExportDialog open={exporting} onClose={() => setExporting(false)} />
+      <PromptDialog
+        open={renaming}
+        title={t('file.rename-title')}
+        label={t('file.rename-label')}
+        initialValue={doc?.name ?? ''}
+        selectBaseName
+        confirmLabel={t('file.confirm')}
+        cancelLabel={t('file.cancel')}
+        onCancel={() => setRenaming(false)}
+        onConfirm={async (name) => {
+          setRenaming(false);
+          const outcome = await rename(name);
+          if (outcome === 'detached') toast(t('toast.renamed-detached'));
+        }}
+      />
+    </>
+  );
+}

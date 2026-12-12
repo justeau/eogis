@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+
+/* Dark mode follows the .dark class on <html> (public/theme-init.js), not the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand: #5a9a1f;
+  --color-brand-soft: #e8f3dc;
+  --color-brand-dark: #3f6f14;
+  --color-mod-doc: #2f6fdb;
+  --color-mod-sheet: #1f9a5a;
+  --color-mod-slides: #e0771b;
+  --color-mod-slides-ink: #b45309; /* white text on it: 5:1 (WCAG AA) */
+  --color-mod-map: #0f8f8f;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Tailwind 3 defaults kept: borders are light gray, buttons show a hand cursor. */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button:not(:disabled), [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  /* The reset above removes the browser's centring of modal dialogs: put it back. */
+  dialog:modal {
+    margin: auto;
+    max-height: calc(100dvh - 2rem);
+  }
+}
+
+/*
+ * Skeleton of an editor, drawn while its code loads: by index.html before any script
+ * (html[data-route], public/theme-init.js), then by EditorSkeleton until the editor is ready.
+ */
+.boot { display: none; }
+html[data-route] .boot, .boot.is-live { display: flex; flex-direction: column; height: 100dvh; }
+.boot.is-inner { height: 100%; }
+.boot-header { display: flex; align-items: center; height: 3.5rem; flex-shrink: 0; padding: 0 0.75rem; border-bottom: 1px solid #e5e5e5; }
+.boot-toolbar { height: 2.75rem; flex-shrink: 0; border-bottom: 1px solid #e5e5e5; }
+.boot-body { flex: 1; min-height: 0; overflow: hidden; background: #e8eaed; }
+.boot-page { display: none; }
+.dark .boot-header, .dark .boot-toolbar { border-color: #262626; }
+.dark .boot-body { background: #1b1d21; }
+/* Text: a white page. */
+[data-route='doc'] .boot-page, .boot[data-module='doc'] .boot-page { display: block; background: #fff; width: min(816px, calc(100% - 1rem)); height: 100%; margin: 0.5rem auto 0; }
+/* Spreadsheet: a grid. */
+[data-route='sheet'] .boot-body, .boot[data-module='sheet'] .boot-body {
+  background-color: #fff;
+  background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+  background-size: 100px 24px;
+}
+.dark[data-route='sheet'] .boot-body, .dark .boot[data-module='sheet'] .boot-body {
+  background-color: #0a0a0a;
+  background-image: linear-gradient(#262626 1px, transparent 1px), linear-gradient(90deg, #262626 1px, transparent 1px);
+}
+/* Slides: a 16:9 slide. */
+[data-route='slides'] .boot-page, .boot[data-module='slides'] .boot-page { display: block; background: #fff; width: min(960px, calc(100% - 2rem)); aspect-ratio: 16 / 9; margin: 1rem auto 0; }
+.dark[data-route='slides'] .boot-page, .dark .boot[data-module='slides'] .boot-page { background: #17191e; }
+/* Map: a plain land colour. */
+[data-route='map'] .boot-body, .boot[data-module='map'] .boot-body { background: #f2efe9; }
+.dark[data-route='map'] .boot-body, .dark .boot[data-module='map'] .boot-body { background: #1b1d21; }
+
+@layer base {
+  html {
+    @apply bg-white text-neutral-900 antialiased;
+    color-scheme: light;
+  }
+  html.dark {
+    @apply bg-neutral-950 text-neutral-100;
+    color-scheme: dark;
+  }
+  :focus-visible {
+    @apply outline-hidden ring-2 ring-brand ring-offset-2 ring-offset-white dark:ring-offset-neutral-950;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-dark text-white hover:bg-[#335a10];
+}
+@utility btn-ghost {
+  @apply btn text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800;
+}
+@utility btn-outline {
+  @apply btn border border-neutral-300 text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-900;
+}
+@utility icon-btn {
+  @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800;
+}
+@utility surface {
+  @apply rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900;
+}
+@utility input {
+  @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900;
+}
+@utility muted {
+  @apply text-neutral-500 dark:text-neutral-400;
+}
+@layer components {
+  .prose-page h1 {
+    @apply mb-4 text-2xl font-semibold;
+  }
+}
+@layer components {
+  .prose-page h2 {
+    @apply mb-2 mt-8 text-lg font-semibold;
+  }
+}
+@layer components {
+  .prose-page p,
+  .prose-page li {
+    @apply leading-relaxed text-neutral-700 dark:text-neutral-300;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  /* Let the document flow across pages instead of the fixed-height app layout. */
+  .editor-root,
+  .editor-root main,
+  .editor-root main > * {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}

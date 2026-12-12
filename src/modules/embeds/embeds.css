@@ -1,0 +1,12 @@
+/* Map block (Text and Presentation). */
+figure.eogis-map { position: relative; margin: 0.75em 0; }
+figure.eogis-map img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+figure.eogis-map.is-selected img { outline: 3px solid #2f6fdb; outline-offset: 2px; }
+.eogis-map-edit {
+  position: absolute; top: 8px; inset-inline-end: 8px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 6px; font: 500 13px/1.4 system-ui, sans-serif;
+  background: rgb(255 255 255 / 0.95); color: #1f2328; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  opacity: 0; transition: opacity 0.15s;
+}
+figure.eogis-map:hover .eogis-map-edit, figure.eogis-map.is-selected .eogis-map-edit, .eogis-map-edit:focus-visible { opacity: 1; }
+@media print { .eogis-map-edit { display: none; } }
