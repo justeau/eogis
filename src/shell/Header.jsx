@@ -35,7 +35,7 @@ export function Header({ children }) {
         className="rounded-lg border-0 bg-transparent py-1 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
       >
         {LANGUAGES.map((l) => (
-          <option key={l.code} value={l.code} className="text-neutral-900">
+          <option key={l.code} value={l.code} className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
             {l.code.toUpperCase()}
           </option>
         ))}
